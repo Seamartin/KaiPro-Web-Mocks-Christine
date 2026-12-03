@@ -7183,6 +7183,20 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
   font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);
   white-space:nowrap}
 .grp-pill-id{letter-spacing:.14em}
+/* The group header is a door, so the whole strip answers the cursor and
+   the whole strip takes the click. The name alone was the target before,
+   which made the census beside it look like a different kind of thing. */
+.pgd-sec-hd.is-grplink{cursor:pointer;border-radius:0;transition:background .1s}
+/* The bright accent, the same as every other hover in the app, and
+   nothing else. The ink edge was a second mark saying the same thing,
+   and in this palette an ink bar reads as a selection that stuck. */
+.pgd-sec-hd.is-grplink:hover{background:var(--accent)}
+.pgd-sec-hd.is-grplink:hover .pgd-scope-grp-name{text-decoration:underline;
+  text-underline-offset:3px}
+.pgd-sec-hd.is-grplink:hover .pgd-scope-grp-go{transform:translateX(2px)}
+.pgd-scope-grp-go{transition:transform .12s}
+/* The counts inside stay their own targets. */
+.pgd-sec-hd.is-grplink .pgd-scope-grp-notes{position:relative;z-index:1}
 /* The status pill takes its state's colour, mark and all. */
 .gs-dia{width:8px;height:8px;flex:none;margin-right:5px;fill:currentColor}
 .grp-pill-st{color:var(--t2)}
@@ -7198,6 +7212,11 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
 .grp-area b{font:inherit;letter-spacing:inherit;color:inherit}
 /* It explains itself on hover, so it says so. */
 .grp-area.has-tip{cursor:pointer}
+/* As a link it keeps the look it had as a fact — the figure is the
+   point, not the chrome — and takes the app's hover. */
+.grp-area.is-link{padding:1px 5px;margin:0 -5px;background:none;border:0;
+  cursor:pointer;line-height:inherit}
+.grp-area.is-link:hover{background:var(--accent);color:var(--ink)}
 /* Reads as the area's sibling, in the same voice and the same slot, but
    plainly pressable. */
 .grp-measure{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 7px 0 8px;
@@ -18994,14 +19013,39 @@ function scopeAreaStr(){
   const short = counted.some(r => !roomMeasured(r));
   return (all && short) ? got + ' / ' + all + ' sqft' : got + ' sqft';
 }
-function _factAreaHtml(str, tip){
+/* The figure is a way to the thing that produced it. A measurement you
+   cannot open is a number you have to take on trust; one click away is
+   the plan it was taken off, where you can see the room and check it.
+   The scope's figure goes to the room list, which is the same answer at
+   the scale the scope asks it. */
+function _factAreaHtml(str, tip, go){
   /* The app's own tooltip, not the browser's: data-tiptxt goes through
      the same delegated card every other explained thing in this table
      uses, so it is the same dark card after the same delay rather than
      a grey OS bubble half a second later. */
-  return `<span class="grp-area${tip ? ' has-tip' : ''}"${
-    tip ? ` data-tiptxt="${esc(tip)}"` : ''}
-    ><b>${esc(str.replace(' sqft',''))}</b> sqft</span>`;
+  const attrs = (tip ? ` data-tiptxt="${esc(tip)}"` : '')
+    + (go ? ` onclick="${go}"` : '');
+  return `<${go ? 'button type="button"' : 'span'} class="grp-area${
+    tip ? ' has-tip' : ''}${go ? ' is-link' : ''}"${attrs}
+    ><b>${esc(str.replace(' sqft',''))}</b> sqft</${go ? 'button' : 'span'}>`;
+}
+/* The room's own plan, beside what you were reading. */
+function areaGoGroup(room){
+  if(typeof selectGroup === 'function') selectGroup(room);
+  if(typeof setModelView === 'function') setModelView('2d');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
+}
+/* Every room's measurements at once — the list, not one plan. */
+function areaGoScope(){
+  if(typeof selectGroup === 'function') selectGroup(null);
+  if(typeof setModelView === 'function') setModelView('list');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
 }
 /* Said in words once, on hover: a slash between two figures is a shape
    people read as a fraction without being sure of what over what. */
@@ -26028,6 +26072,20 @@ function escText(s){
    label has to appear on all of them or the same group reads as two
    different things depending on where you're looking. Returns escaped
    HTML, so call sites don't wrap it again. */
+/* ── Focus ───────────────────────────────────────────────────────────
+   A group header on the scope tab is a way into that group, and it did
+   not look like one: the name was a button and the rest of the band —
+   the census, the money, the whole width of the row — was inert. You
+   had to find the four characters of the name to get in.
+
+   Focus is the row answering the cursor: the whole band lights, so it
+   is obvious before you click that this strip is one thing and that
+   thing is a door. The link is the click, anywhere along it. */
+function focusGroupOpen(key, e){
+  if(e && e.target && e.target.closest
+     && e.target.closest('button:not(.pgd-scope-grp),a')) return;
+  if(typeof selectGroup === 'function') selectGroup(key);
+}
 function groupDisplayName(key, name){
   const lbl = groupLabels[key];
   return escText(name) + (lbl ? ` (${escText(lbl)})` : '');
@@ -34276,9 +34334,24 @@ function fpPlanSVG(d, room){
        ref bottom wall (door)       → LEFT edge, door on it
        ref right wall (chamfer+win) → BOTTOM edge, chamfer + window
      Body box: x 150..450, y 95..735  */
-  const L=150, R=450, T=95, B=735;
+  /* A measured room is drawn from its survey: an alcove on one wall,
+     chamfered corners at the foot, a door and two windows. A room
+     nobody has walked has none of that, and inheriting this outline
+     gave an unmeasured 10 x 10 a bay window and a cut corner it was
+     never found to have. Bare, it is the square it says it is — 300 on
+     a side, centred in the same frame the surveyed plan uses. */
+  const L = _fpBare ? 125 : 150, R = _fpBare ? 455 : 450;
+  const T = _fpBare ? 235 : 95, B = _fpBare ? 565 : 735;
+  /* Walls have thickness. A surveyed plan carries it in the weight of
+     its outline; an empty room is nothing but its walls, so they are
+     drawn properly — an outer face, an inner face, and the thickness
+     between them filled. A single heavy stroke read as a border round
+     a white box rather than as a room. */
+  const WT = 11;
   // outline, clockwise from top-left. Comments track each feature.
-  const wall=[
+  const wall = _fpBare
+    ? `M${L},${T} L${R},${T} L${R},${B} L${L},${B} Z`
+    : [
     `M${L},${T}`,
     // TOP edge (was left wall): rectangular alcove jutting UP
     `L210,${T}`, `L210,${T-42}`, `L300,${T-42}`, `L300,${T}`,   // alcove up
@@ -34398,7 +34471,10 @@ function fpPlanSVG(d, room){
     <line x1="${lx-6}" y1="${y1}" x2="${lx+6}" y2="${y1}" stroke="${ink}" stroke-width="1"/>
     <line x1="${lx-6}" y1="${y2}" x2="${lx+6}" y2="${y2}" stroke="${ink}" stroke-width="1"/>
     <g transform="translate(${lx},${(y1+y2)/2})"><rect x="-26" y="-12" width="52" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${label}</text></g>`;
-  const y0=T, y1=T+90, y2=B-90, y3=B;
+  /* The inset chain marks the room between the spaces either side of
+     it. A bare room has no such spaces, so its one chain spans the wall
+     itself, corner to corner. */
+  const y0=T, y1=_fpBare?T:T+90, y2=_fpBare?B:B-90, y3=B;
   const _len = (typeof fpLen === 'function') ? fpLen : (v => v + ' ft');
   /* A bare room is one length, not three. The 2'6" and 3'6" stubs are
      the spaces either side of a room that has been surveyed; on a box
@@ -34407,7 +34483,9 @@ function fpPlanSVG(d, room){
     ? `<line x1="${lx}" y1="${y1}" x2="${lx}" y2="${y2}" stroke="${ink}" stroke-width="1"/>${seg(y1,y2,_len(d.l))}`
     : `<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y3}" stroke="${ink}" stroke-width="1"/>${seg(y0,y1,_len(2.5))}${seg(y1,y2,_len(d.l))}${seg(y2,y3,_len(3.5))}`;
   // TOP: short axis (single span across the body width)
-  const ty=28;
+  /* Above the top wall, not at a fixed height for a plan that is no
+     longer the full depth of the frame. */
+  const ty=_fpBare?(T-58):28;
   const dimTop=`
     <line x1="${L}" y1="${ty}" x2="${R}" y2="${ty}" stroke="${ink}" stroke-width="1"/>
     <line x1="${L}" y1="${ty-6}" x2="${L}" y2="${ty+6}" stroke="${ink}" stroke-width="1"/>
@@ -34415,10 +34493,15 @@ function fpPlanSVG(d, room){
     <g transform="translate(${(L+R)/2},${ty})"><rect x="-26" y="-12" width="52" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${_len(d.w)}</text></g>`;
   return `<svg class="fp-svg" id="fpSvg" data-sx="${sx}" data-sy="${sy}" data-bl="${bodyL}" data-bt="${bodyT}" viewBox="40 5 470 790" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <defs>${defs}</defs>
-    <path d="${wall}" fill="var(--white)" stroke="${ink}" stroke-width="${W}" stroke-linejoin="miter"/>
+    ${_fpBare
+      ? `<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"
+           fill="var(--sunken)" stroke="${ink}" stroke-width="1.4"/>
+         <rect x="${L+WT}" y="${T+WT}" width="${R-L-WT*2}" height="${B-T-WT*2}"
+           fill="var(--white)" stroke="${ink}" stroke-width="1.4"/>`
+      : `<path d="${wall}" fill="var(--white)" stroke="${ink}" stroke-width="${W}" stroke-linejoin="miter"/>`}
     ${_fpBare ? '' : `${win1}${win2}${door}${fixture}`}
     ${_fpBare ? '' : shapes}
-    ${corners}
+    ${_fpBare ? '' : corners}
     <g class="fp-dims">${dimLeft}${dimTop}</g>
   </svg>`;
 }
@@ -40052,9 +40135,10 @@ function _renderScopePageHtml(opts){
     const gCost = g.items.reduce((s,t) => s + dollars(t.cost), 0);
     const key = String(g.key).replace(/'/g, "\\'");
     const rows = g.items.map(t => _pgdTaskRowHtml(t, taskOnClick)).join('');
-    return `<div class="pgd-details-sec">
-      <div class="pgd-sec-hd">
-        <button class="pgd-scope-grp" onclick="selectGroup('${key}')" title="Open ${esc(g.name)}">
+    return `<div class="pgd-details-sec" data-grpsec="${esc(g.key)}">
+      <div class="pgd-sec-hd is-grplink" onclick="focusGroupOpen('${key}',event)"
+        title="Open ${esc(g.name)}">
+        <button class="pgd-scope-grp" onclick="event.stopPropagation();selectGroup('${key}')" title="Open ${esc(g.name)}">
           <span class="pgd-scope-grp-name">${groupDisplayName(key, g.name)}</span>
           <span class="pgd-scope-grp-go" aria-hidden="true">&rsaquo;</span>
         </button>
@@ -40119,7 +40203,7 @@ function _renderScopePageHtml(opts){
             const _c = scopeCodeFor();
             if(_c) _f.push(`<span class="grp-pill grp-pill-id">${esc(_c)}</span>`);
             const _a = scopeAreaStr();
-            if(_a) _f.push(_factAreaHtml(_a, scopeAreaTip()));
+            if(_a) _f.push(_factAreaHtml(_a, scopeAreaTip(), 'areaGoScope()'));
             return `<div class="grp-facts">${_f.join('')}</div>`;
           })()}
         </div>
@@ -40925,7 +41009,7 @@ function _renderGroupPageHtml(opts){
     ${refModuleHtml('group', g.name, (typeof videosForGroup === 'function' ? videosForGroup(g.name) : []))}
     <div class="pgd-details-sec">
       <div class="pgd-grp-hdrow">
-          <div class="pgd-details-title is-grouphd">${esc(groupDisplayName(g.key, g.name))} tasks</div>
+          <div class="pgd-details-title is-grouphd">${esc(groupDisplayName(g.key, g.name))}</div>
           ${pgdGroupRollupHtml(g.name, g.items.length, money(gCost))}
         </div>
       <div class="pgd-tk-list">${taskRowsHtml
@@ -44603,7 +44687,8 @@ function _grpTopModuleHtml(g, gCost){
   if(code) facts.push(`<span class="grp-pill grp-pill-id">${esc(code)}</span>`);
   /* Written as a number, not as a word: the figure is Circular, the unit
      is the label beside it. */
-  if(area) facts.push(_factAreaHtml(area, `Measured floor area of ${g.name}.`));
+  if(area) facts.push(_factAreaHtml(area, `Measured floor area of ${g.name}.`,
+    `areaGoGroup('${key}')`));
   /* Where the number would be. The unmeasured card has the same anatomy
      as a measured one — one shows the figure, the other the way to get
      it — rather than a gap you have to notice. */
