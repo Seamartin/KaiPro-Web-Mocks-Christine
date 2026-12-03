@@ -153,7 +153,12 @@ body.gnav-float .global-nav-body:focus-within{transform:none;opacity:1;pointer-e
 body.gnav-float.kai-photo-overlay-open::before{display:none}
 
 /* ── TOP BAR ── */
-.tb{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;padding:0 20px;gap:0;z-index:220;transition:height .18s ease-out;position:relative}
+/* A hairline under the demo strip. Two black bars stacked read as one
+   tall bar, which puts the scaffolding and the product in the same
+   frame; the rule says where ours stops and Kai's starts. Inside the
+   height, so nothing below it shifts. */
+.tb{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;padding:0 20px;gap:0;z-index:220;transition:height .18s ease-out;position:relative;box-shadow:inset 0 -1px 0 rgba(255,255,255,.16)}
+body.tb-hidden .tb{box-shadow:none}
 body.tb-hidden .tb{overflow:hidden}
 /* Collapse chevron on the far right of the black bar */
 .tb-collapse{margin-left:10px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.55);cursor:pointer;transition:color .12s,border-color .12s,background .12s}
@@ -4651,10 +4656,26 @@ body.is-split .wmode-wrap.in-split::after{content:'';position:absolute;left:14px
 .work-nav-l{flex:0 1 auto}
 .work-nav-step{flex:0 1 auto;min-width:0;overflow:hidden}
 .work-nav-r{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
-@container wnav (max-width:560px){
-  .work-nav-step .shop-nav-btn{font-size:0;padding-left:8px;padding-right:8px;gap:0}
-  .work-nav-step .shop-nav-btn svg{margin:0}
-}
+/* Arrows without boxes. Two outlined buttons read as the loudest thing
+   in a quiet band, and they are the least important thing in it. The box
+   comes back under the cursor, where it says "this is pressable". */
+.work-nav-step{display:flex;align-items:center;gap:2px}
+.shop-nav-btn.is-step{display:grid;place-items:center;width:26px;height:26px;padding:0;
+  gap:0;background:none;border:1px solid transparent;color:var(--t2);font-size:0}
+.shop-nav-btn.is-step svg{width:12px;height:12px;margin:0;flex:none}
+.shop-nav-btn.is-step:hover:not(:disabled){background:var(--white);
+  border-color:var(--stroke);color:var(--ink)}
+/* A disabled arrow keeps no box either. The base disabled rule fills it
+   with sunken and draws a border — both at the same specificity as the
+   is-step rule above, so they won the tie on source order and the one
+   dead arrow was the only boxed thing in the band. Opacity alone says
+   there is nothing further this way. */
+.shop-nav-btn.is-step:disabled{opacity:.3;cursor:default;
+  background:none;border-color:transparent;color:var(--t2)}
+/* What you are stepping through, and where in it you are. */
+.step-at{flex:none;padding:0 3px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+@container wnav (max-width:480px){ .step-at{display:none} }
 @container wnav (max-width:430px){
   .work-nav-l .pane-m{display:none}
 }
@@ -7175,6 +7196,17 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
   font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink);white-space:nowrap}
 .grp-area b{font:inherit;letter-spacing:inherit;color:inherit}
+/* It explains itself on hover, so it says so. */
+.grp-area.has-tip{cursor:pointer}
+/* Reads as the area's sibling, in the same voice and the same slot, but
+   plainly pressable. */
+.grp-measure{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 7px 0 8px;
+  background:none;border:1px solid var(--stroke);cursor:pointer;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.grp-measure:hover{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.grp-measure svg{width:11px;height:11px;flex:none;stroke-width:1.6}
+
 /* A thin rule divides what the group IS from the line above it. */
 .grp-desc-row{display:flex;align-items:baseline;gap:14px;min-width:0;
   padding-top:10px;border-top:1px solid var(--stroke)}
@@ -8599,6 +8631,24 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
   minmax(92px,1.2fr) minmax(78px,.95fr)}
 .rec-table.is-slim{--rec-cols:22px minmax(110px,2.3fr) minmax(76px,1fr) minmax(92px,1.05fr)
   minmax(78px,.95fr) minmax(78px,.95fr) minmax(78px,.95fr)}
+/* One spine for the ledger and the detail it opens onto. Both already
+   address the same seven tracks — name, contractor, status, original,
+   adjustment, total — and a document row simply has no contractor, so
+   track 3 sits empty on it. That empty track is not dead space to
+   reclaim: collapsing it for the ledger alone, which is what the first
+   pass at "even columns" did, pulled every figure above out of line
+   with the same figure below.
+
+   So they share one template instead, and the evening happens to both.
+   DOCUMENT was taking 2.3fr and spending 451px on two words while the
+   three money columns shared what was left; now the name keeps the
+   width a wrapping task title needs and the other five divide the rest
+   equally. Same tracks, same padding, same gutters — the columns line
+   up because they are the same columns. */
+@container rec (min-width:900px){
+  body .rec-table.is-reg,
+  body .rec-detail{--rec-cols:22px minmax(0,1.9fr) repeat(5, minmax(0,1fr))}
+}
 .rec-row{display:grid;grid-template-columns:var(--rec-cols);
   gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--stroke);
   font-family:var(--body);font-size:14px;color:var(--ink)}
@@ -9792,7 +9842,7 @@ input[type="range"],progress{accent-color:var(--ink)}
      what is left, what moved sits beside it, and where it landed holds
      the right edge. */
   .rec-dl{grid-template-columns:minmax(0,1fr) auto 104px;gap:2px 12px;padding:10px 14px}
-  .rec-dl-nm{grid-column:1;grid-row:1}
+  .rec-dl-nm{grid-column:2;grid-row:1}
   /* Original goes: with no room for three figures, the pair worth
      keeping is what moved and where it landed. The line count goes with
      it — the lines themselves are right underneath. */
@@ -9848,96 +9898,111 @@ input[type="range"],progress{accent-color:var(--ink)}
    sits over Job total here because they are the same kind of fact
    about the document, and because a cell that lines up with the one
    below it is not floating. */
+/* The document row matches the rows it opens onto. It used to card:
+   every cell under its own label, three lines of air, and a shape that
+   had nothing to do with the task rows directly beneath it — so the
+   same three figures were set two different ways a centimetre apart.
+   Now it is the detail's layout one level up: what the document IS on
+   the first line with its state ranged right, what it COSTS on the
+   second in the same three columns the tasks use. */
 @container rec (max-width:620px){
-  .rec-table.is-reg .rec-row{grid-template-columns:22px repeat(3,minmax(0,1fr));
-    gap:11px 12px;padding:13px 14px;align-items:start}
-  .rec-table.is-reg .rec-row > span[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-po[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-st[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-ch[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-amt[data-lbl]{display:flex;
-    flex-direction:column;align-items:flex-start;justify-content:flex-start;
-    text-align:left;gap:3px;min-width:0}
-  /* The label goes back on. At this width it is the only thing saying
-     which figure is which — there is no header band and no column to
-     read it off. */
+  /* The same five tracks the detail uses, so the figures sit in the
+     same columns here as they do in the rows below — fractions, not
+     content widths, or each grid would size its own money columns and
+     the two would never meet. */
+  .rec-table.is-reg .rec-row{grid-template-columns:var(--rec-narrow-cols);
+    gap:3px 10px;padding:12px 14px;align-items:start}
+  /* The labels stay. This row sits ABOVE the detail's header band, so
+     nothing names its columns — taking them off left three bare figures
+     under a date. They move to the top of each cell, where the detail's
+     header sits relative to its own. */
+  .rec-table.is-reg .rec-row > span.rec-c-og,
+  .rec-table.is-reg .rec-row > span.rec-c-ch,
+  .rec-table.is-reg .rec-row > span.rec-c-amt{display:flex;flex-direction:column;
+    align-items:flex-end;gap:2px;min-width:0}
   .rec-table.is-reg .rec-row > span[data-lbl]::before{display:block;flex:none;
-    width:100%;margin-bottom:0}
-  /* `> span` and not the bare class: the full-width layout pins every
-     cell to row 1 with `.rec-table.is-reg .rec-row > span`, and three
-     classes plus a type beats three classes — which is why the columns
-     moved here and the rows did not, and every cell landed back on
-     line one on top of its neighbour. */
-  .rec-table.is-reg .rec-row > span.rec-c-car{grid-column:1;grid-row:1;margin-top:2px}
-  /* Two lines while the three tracks are wide enough to carry the
-     document's name: what it is, what it bought and where it stands on
-     the first, the three figures on the second. The orders belong on
-     the top line with the other two facts ABOUT the document — on a
-     line of their own they were a third of a row carrying one short
-     link. */
+    text-align:right;margin:0}
+  .rec-table.is-reg .rec-row > span.rec-c-doc::before,
+  .rec-table.is-reg .rec-row > span.rec-c-st::before{display:none}
+  .rec-table.is-reg .rec-row > span.rec-c-po{display:none}
+  /* An earlier slim block hides these two to fit the row on one line.
+     They are on their own line here, so they come back. The [data-lbl]
+     is not decoration: that block hides them through the attribute, and
+     without it this rule is a class short and loses the tie. */
+  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl],
+  .rec-table.is-reg .rec-row > span.rec-c-ch[data-lbl]{display:flex}
   .rec-table.is-reg .rec-row > span.rec-c-doc{grid-column:2;grid-row:1}
-  .rec-table.is-reg .rec-row > span.rec-c-po{grid-column:3;grid-row:1}
-  /* Ranged to the start of its track, not to the end of the row: the
-     pill lines up with the job total under it, which is the point of
-     putting them in the same column. */
-  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:4;grid-row:1;justify-self:start}
-  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:2;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:3;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:4;grid-row:2}
-  /* Carded, the three figures read left with their labels. Ranged right
-     — which is how they read in the table, where they are compared down
-     a column — each label sat on one edge of its cell and its figure on
-     the other. */
-  .rec-table.is-reg .rec-row > span.rec-c-og::before,
-  .rec-table.is-reg .rec-row > span.rec-c-ch::before,
-  .rec-table.is-reg .rec-row > span.rec-c-amt::before{text-align:left}
-  /* A label over nothing is worse than no label: a draft has no orders
-     yet, and an empty cell under a heading reads as a heading for air. */
+  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:3 / -1;grid-row:1;
+    justify-self:end;align-self:start}
+  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:3;grid-row:2;text-align:right}
+  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:4;grid-row:2;text-align:right}
+  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:5;grid-row:2;text-align:right}
+}
+@container rec (max-width:620px){
+  /* What survives of the old card block. Everything that placed the
+     document row's cells has gone: it was the same selectors at the same
+     specificity as the block above, declared later, so it quietly won
+     every tie and the new layout never took. The caret placement and the
+     empty-label guard are the only rules here that were not replaced. */
+  .rec-table.is-reg .rec-row > span.rec-c-car{grid-column:1;grid-row:1;margin-top:2px}
   .rec-table.is-reg .rec-row > span[data-lbl]:empty::before{display:none}
+  .rec-table.is-reg .rec-c-car{margin-top:0}
 
-  /* The detail does NOT card. Its three figures are a column of money
-     that only means anything read down — Original against Adjustment
-     against Revised — so they keep their columns and keep ranging right,
-     and the text beside them wraps instead. Stacked into labelled cards
-     the same four rows ran eight screens deep and said ORIGINAL,
-     ADJUSTMENT and REVISED once per row rather than once per table.
-     What gives way is the contractor, which drops under the name it
-     belongs to, and the labels, which go back to a single header. */
+  /* The detail does NOT card either. Its three figures are a column of
+     money that only means anything read down — Original against
+     Adjustment against Revised — so they keep their columns and keep
+     ranging right, and the text beside them wraps instead. What gives
+     way is the contractor, which drops under the name it belongs to,
+     and the labels, which go back to a single header. Every cell sits
+     one track right of the ledger's, clearing the caret column, so the
+     detail reads as indented under the document it belongs to and its
+     figures still land on the ledger's edges. */
   .rec-dt-sum{display:grid;grid-template-columns:var(--rec-narrow-cols);
     gap:10px;padding:8px 14px}
-  .rec-dt-sum-nm{grid-column:1}
+  .rec-dt-sum-nm{grid-column:2}
   .rec-dt-sum-gc,.rec-dt-sum-st,.rec-dt-sum-ln{display:none}
-  .rec-dt-sum-og{grid-column:2;text-align:right}
-  .rec-dt-sum-ch{grid-column:3;text-align:right}
-  .rec-dt-sum-now{grid-column:4;text-align:right}
+  .rec-dt-sum-og{grid-column:3;text-align:right}
+  .rec-dt-sum-ch{grid-column:4;text-align:right}
+  .rec-dt-sum-now{grid-column:5;text-align:right}
   .rec-dl,.rec-dll{grid-template-columns:var(--rec-narrow-cols);
     gap:3px 10px;padding:11px 14px;align-items:start}
-  /* The block before this one drops these to fit two money columns into
-     a phone-width pane. Three fit once the contractor stops asking for
-     a column of its own, so they come back. */
+  /* An earlier block drops these to fit two money columns into a
+     phone-width pane. Three fit once the contractor stops asking for a
+     column of its own, so they come back. */
   .rec-dl-og,.rec-dll-og,.rec-dt-sum-og,.rec-dl-gc{display:block}
   .rec-dl-st{display:flex}
-  .rec-dl-nm{grid-column:1;grid-row:1}
-  /* Under the task's own name, where it reads as part of it. */
-  .rec-dl-gc{grid-column:1;grid-row:2;font-size:11.5px}
-  /* Ranged right, to the edge the money holds. Started from the second
-     track it sat in the middle of nothing, reading as a cell that had
-     lost its column. */
-  .rec-dl-st{grid-column:2 / -1;grid-row:2;justify-self:end}
-  .rec-dl-og{grid-column:2;grid-row:1;text-align:right}
-  .rec-dl-q{grid-column:3;grid-row:1;text-align:right}
-  .rec-dl-amt{grid-column:4;grid-row:1;text-align:right}
-  .rec-dll-nm{grid-column:1;grid-row:1;padding-left:0}
-  .rec-dll-og{grid-column:2;grid-row:1;text-align:right}
-  .rec-dll-q{grid-column:3;grid-row:1;text-align:right}
-  .rec-dll-amt{grid-column:4;grid-row:1;text-align:right}
+  .rec-dl-nm{grid-column:2;grid-row:1}
+  .rec-dl-gc{grid-column:2;grid-row:2;font-size:11.5px}
+  /* Two lines, each a pair: what the task IS on the first — its name
+     and its state — and what it COSTS on the second, with the
+     contractor beside the figures. */
+  .rec-dl-st{grid-column:3 / -1;grid-row:1;justify-self:end}
+  .rec-dl-og{grid-column:3;grid-row:2;text-align:right}
+  .rec-dl-q{grid-column:4;grid-row:2;text-align:right}
+  .rec-dl-amt{grid-column:5;grid-row:2;text-align:right}
+  .rec-dll-nm{grid-column:2;grid-row:1;padding-left:0}
+  .rec-dll-og{grid-column:3;grid-row:1;text-align:right}
+  .rec-dll-q{grid-column:4;grid-row:1;text-align:right}
+  .rec-dll-amt{grid-column:5;grid-row:1;text-align:right}
 }
-/* One name column that gives way, three money columns that do not. */
-.rec-detail{--rec-narrow-cols:minmax(0,1fr) minmax(50px,auto) minmax(50px,auto) minmax(50px,auto)}
-@container rec (max-width:460px){
+/* One name column that gives way, three money columns that do not — as
+   fractions, so the ledger row and the detail under it land on the same
+   edges. The leading track is the caret's; the detail has no caret, and
+   reserving the width indents its rows under the document they belong
+   to, which is what they are. */
+.rec-table.is-reg,
+.rec-detail{--rec-narrow-cols:22px minmax(0,2.2fr) repeat(3, minmax(0,1fr))}
+/* Original drops first, and drops from the ledger and the detail at the
+   same width — hidden in one and not the other, the two tables stop
+   agreeing about what their columns are. Three money columns plus a
+   task name do not fit a 540px pane without the name going to one word
+   a line, and the pair worth keeping is what moved and where it landed. */
+@container rec (max-width:540px){
   .rec-dl,.rec-dll,.rec-dt-sum{gap:3px 7px;padding-left:12px;padding-right:12px}
+  .rec-table.is-reg,
+  .rec-detail{--rec-narrow-cols:22px minmax(0,2.4fr) 0px repeat(2, minmax(0,1fr))}
   .rec-dl-og,.rec-dll-og,.rec-dt-sum-og{display:none}
+  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl]{display:none}
 }
 
 /* The three facts about the document hold one line as far down as a
@@ -9948,11 +10013,11 @@ input[type="range"],progress{accent-color:var(--ink)}
    a line of its own. */
 @container rec (max-width:400px){
   .rec-table.is-reg .rec-row > span.rec-c-doc{grid-column:2 / -1;grid-row:1}
-  .rec-table.is-reg .rec-row > span.rec-c-po{grid-column:2;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:4;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:2;grid-row:3}
-  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:3;grid-row:3}
-  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:4;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:2 / -1;grid-row:2;
+    justify-self:start}
+  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:3;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:4;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:5;grid-row:3}
 }
 
 /* ── Record tab : index ──────────────────────────────────────────────
@@ -18897,19 +18962,59 @@ function gsDiamond(){
 function gsPillHtml(st){
   return `<span class="grp-pill grp-pill-st ${st.cls}">${gsDiamond()}${esc(st.label)}</span>`;
 }
-/* Every measured room in the job, added up. */
+/* Not every measured space is part of the house. A garage, and anything
+   else outside the conditioned envelope, is measured and priced like any
+   other group but is not counted in a home's square footage — so it
+   cannot sit on either side of a figure whose denominator is the
+   property's own area. It keeps its plan and its own sqft; it just
+   stays out of this ratio. */
+const AREA_EXCLUDED = ['Garage', 'Exterior'];
+function countsTowardHomeArea(room){
+  return AREA_EXCLUDED.indexOf(String(room)) === -1;
+}
+/* Every measured room in the job, added up — and said against the
+   property's own area, because on its own the sum reads as the size of
+   the house when it is really the size of what has been walked. Shown
+   as coverage, the shortfall is the point: 1,442 of 2,140 says a room
+   is missing without a sentence explaining that it might be. */
 function scopeAreaStr(){
   if(typeof ROOMS === 'undefined' || typeof roomMeasured !== 'function') return '';
   let total = 0;
-  ROOMS.forEach(r => {
+  const counted = ROOMS.filter(countsTowardHomeArea);
+  counted.forEach(r => {
     if(!roomMeasured(r)) return;
     const m = (typeof roomMeas === 'function') ? roomMeas(r) : null;
     if(m && m.area) total += m.area;
   });
-  return total ? Math.round(total).toLocaleString() + ' sqft' : '';
+  if(!total) return '';
+  const got = Math.round(total).toLocaleString();
+  const all = (typeof PROPERTY !== 'undefined' && PROPERTY.sqft) ? String(PROPERTY.sqft) : '';
+  /* Only while something is still unwalked. Once it all is, the pair
+     would be the same number twice. */
+  const short = counted.some(r => !roomMeasured(r));
+  return (all && short) ? got + ' / ' + all + ' sqft' : got + ' sqft';
 }
-function _factAreaHtml(str){
-  return `<span class="grp-area"><b>${esc(str.replace(' sqft',''))}</b> sqft</span>`;
+function _factAreaHtml(str, tip){
+  /* The app's own tooltip, not the browser's: data-tiptxt goes through
+     the same delegated card every other explained thing in this table
+     uses, so it is the same dark card after the same delay rather than
+     a grey OS bubble half a second later. */
+  return `<span class="grp-area${tip ? ' has-tip' : ''}"${
+    tip ? ` data-tiptxt="${esc(tip)}"` : ''}
+    ><b>${esc(str.replace(' sqft',''))}</b> sqft</span>`;
+}
+/* Said in words once, on hover: a slash between two figures is a shape
+   people read as a fraction without being sure of what over what. */
+function scopeAreaTip(){
+  if(typeof ROOMS === 'undefined' || typeof roomMeasured !== 'function') return '';
+  const counted = ROOMS.filter(countsTowardHomeArea);
+  const un = counted.filter(r => !roomMeasured(r));
+  const n = counted.length - un.length;
+  const all = (typeof PROPERTY !== 'undefined' && PROPERTY.sqft) ? String(PROPERTY.sqft) : '';
+  let t = `Measured floor area across ${n} of ${counted.length} group${
+    counted.length === 1 ? '' : 's'}`;
+  if(all) t += `, against ${all} sqft on the property record`;
+  return t + '.';
 }
 let editingGroupLabelFor = null; // group key currently showing the inline label input
 // Group-row tools (duplicate icon) are hidden by default and revealed via
@@ -24869,30 +24974,49 @@ function _navForPane(mode){
      that follows the selection gets it: on Media and Floorplan the next
      task is the next set of pictures. Documents is left out, since its
      rows are documents rather than tasks. */
+  /* It belongs on every pane that follows the selection. What was wrong
+     on Media and Models was the UNIT, not the control: it stepped tasks
+     on panes that show a group's worth of things, so the buttons moved
+     something those panes never displayed. Each pane steps whatever it
+     is showing, and says so between the arrows — "2 of 7 groups" — so
+     the control reports a position rather than offering a bare pair of
+     chevrons to press and find out. */
   const FOLLOWS = {shop:1, pano:1, floorplan:1};
-  const hasTask = (typeof selId !== 'undefined') && !!selId;
+  /* Only Scope shows one task at a time. Media and Models show a whole
+     group, so a group is what they step. */
+  const hasTask = mode === 'shop' && (typeof selId !== 'undefined') && !!selId;
   let step = '';
+  const _stepHtml = (prevGo, prevTip, nextGo, nextTip, at) => `<div class="work-nav-step">
+    <button class="shop-nav-btn is-step" ${prevGo ? '' : 'disabled'}
+      onclick="${prevGo || ''}" title="${esc(prevTip)}"
+      aria-label="${esc(prevTip)}">${svgChevL()}</button>
+    <span class="step-at">${at}</span>
+    <button class="shop-nav-btn is-step" ${nextGo ? '' : 'disabled'}
+      onclick="${nextGo || ''}" title="${esc(nextTip)}"
+      aria-label="${esc(nextTip)}">${svgChevR()}</button>
+  </div>`;
   if(FOLLOWS[mode] && hasTask && typeof shopNavHasPrev === 'function'){
-    step = `<div class="work-nav-step">
-      <button class="shop-nav-btn" onclick="shopNav(-1)" ${shopNavHasPrev() ? '' : 'disabled'}
-        title="Previous task">${svgChevL()} Previous task</button>
-      <button class="shop-nav-btn" onclick="shopNav(1)" ${shopNavHasNext() ? '' : 'disabled'}
-        title="Next task">Next task ${svgChevR()}</button>
-    </div>`;
+    const list = (typeof shopNavList === 'function') ? shopNavList() : null;
+    const i = list ? list.findIndex(t => t.id === selId) : -1;
+    const at = (list && i >= 0)
+      ? `${i + 1} of ${list.length} task${list.length === 1 ? '' : 's'}`
+      : 'Task';
+    step = _stepHtml(
+      shopNavHasPrev() ? 'shopNav(-1)' : '', 'Previous task',
+      shopNavHasNext() ? 'shopNav(1)' : '',  'Next task', esc(at));
   } else if(FOLLOWS[mode] && typeof selGroupKey !== 'undefined' && selGroupKey){
     const gs = (typeof groupTasks === 'function') ? groupTasks(TASKS)
       : (typeof ROOMS !== 'undefined' ? ROOMS.map(r => ({key:r, name:r})) : []);
     const i = gs.findIndex(x => x.key === selGroupKey);
     const pv = (i > 0) ? gs[i - 1] : null, nx = (i >= 0) ? gs[i + 1] : null;
     const q = k => String(k).replace(/'/g, "\\'");
-    step = `<div class="work-nav-step">
-      <button class="shop-nav-btn" ${pv ? '' : 'disabled'}
-        onclick="${pv ? `selectGroup('${esc(q(pv.key))}')` : ''}"
-        title="${pv ? esc(pv.name) : 'No previous group'}">${svgChevL()} Previous group</button>
-      <button class="shop-nav-btn" ${nx ? '' : 'disabled'}
-        onclick="${nx ? `selectGroup('${esc(q(nx.key))}')` : ''}"
-        title="${nx ? esc(nx.name) : 'No next group'}">Next group ${svgChevR()}</button>
-    </div>`;
+    const at = (i >= 0)
+      ? `${i + 1} of ${gs.length} group${gs.length === 1 ? '' : 's'}`
+      : 'Group';
+    step = _stepHtml(
+      pv ? `selectGroup('${esc(q(pv.key))}')` : '', pv ? pv.name : 'No previous group',
+      nx ? `selectGroup('${esc(q(nx.key))}')` : '', nx ? nx.name : 'No next group',
+      esc(at));
   }
   /* The trail is the scope's selection, and only the pane showing the
      scope is reporting it. Printed in both halves it said the same
@@ -33707,7 +33831,16 @@ const ROOM_DIMS = {
 const EXTERIOR_ROOMS = ['Garage'];
 function isExteriorRoom(room){ return EXTERIOR_ROOMS.indexOf(room) !== -1; }
 
-function roomDims(room){ return ROOM_DIMS[room] || {w:10, l:10, h:9}; }
+/* A room nobody has measured is a 10 x 10 box to drag into shape, even
+   where the seed data happens to carry numbers for it. Whatever is in
+   ROOM_DIMS for an unmeasured room is a guess, and drawing a guess at
+   full size says it was surveyed. The rollups exclude unmeasured rooms
+   either way, so nothing counts these 100 sqft. */
+function roomDims(room){
+  if(room && typeof roomMeasured === 'function' && !roomMeasured(room))
+    return {w:10, l:10, h:9};
+  return ROOM_DIMS[room] || {w:10, l:10, h:9};
+}
 
 /* ══════════ ROOM INDEX (scope-level floor plan — Variant A) ══════════
    Added from Floorplan.html. Renders when the Floor plan tab is open and
@@ -34130,6 +34263,11 @@ function fpStat(label,val,unit){
 /* SVG floor plan — reproduces the reference outline, rotated to a vertical orientation.
    Coordinate space 0..600 (w) x 0..900 (h); the plan sits inset with dimension chains. */
 function fpPlanSVG(d, room){
+  /* Nothing in it yet: an unmeasured room draws walls and its two
+     dimensions and no more. Doors, windows and placed items are things
+     somebody recorded, and inventing them on a room nobody has walked
+     would be the drawing claiming to know the house. */
+  const _fpBare = !!(room && typeof roomMeasured === 'function' && !roomMeasured(room));
   const ink='var(--ink)', paper='var(--paper)', win='#A9D3E8', stroke='var(--stroke)';
   const W=2.5; // wall stroke
   /* Portrait plan. Reference rotated 90° CW:
@@ -34262,7 +34400,12 @@ function fpPlanSVG(d, room){
     <g transform="translate(${lx},${(y1+y2)/2})"><rect x="-26" y="-12" width="52" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${label}</text></g>`;
   const y0=T, y1=T+90, y2=B-90, y3=B;
   const _len = (typeof fpLen === 'function') ? fpLen : (v => v + ' ft');
-  const dimLeft=`<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y3}" stroke="${ink}" stroke-width="1"/>${seg(y0,y1,_len(2.5))}${seg(y1,y2,_len(d.l))}${seg(y2,y3,_len(3.5))}`;
+  /* A bare room is one length, not three. The 2'6" and 3'6" stubs are
+     the spaces either side of a room that has been surveyed; on a box
+     nobody has measured they are two more numbers presented as known. */
+  const dimLeft = _fpBare
+    ? `<line x1="${lx}" y1="${y1}" x2="${lx}" y2="${y2}" stroke="${ink}" stroke-width="1"/>${seg(y1,y2,_len(d.l))}`
+    : `<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y3}" stroke="${ink}" stroke-width="1"/>${seg(y0,y1,_len(2.5))}${seg(y1,y2,_len(d.l))}${seg(y2,y3,_len(3.5))}`;
   // TOP: short axis (single span across the body width)
   const ty=28;
   const dimTop=`
@@ -34273,8 +34416,8 @@ function fpPlanSVG(d, room){
   return `<svg class="fp-svg" id="fpSvg" data-sx="${sx}" data-sy="${sy}" data-bl="${bodyL}" data-bt="${bodyT}" viewBox="40 5 470 790" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <defs>${defs}</defs>
     <path d="${wall}" fill="var(--white)" stroke="${ink}" stroke-width="${W}" stroke-linejoin="miter"/>
-    ${win1}${win2}${door}${fixture}
-    ${shapes}
+    ${_fpBare ? '' : `${win1}${win2}${door}${fixture}`}
+    ${_fpBare ? '' : shapes}
     ${corners}
     <g class="fp-dims">${dimLeft}${dimTop}</g>
   </svg>`;
@@ -34609,6 +34752,11 @@ document.addEventListener('click',e=>{ if(flooringMenuOpen && !e.target.closest(
 document.addEventListener('click',e=>{ if(objTypeMenuOpen && !e.target.closest('.fp-typedd')){ objTypeMenuOpen=false; const m=document.querySelector('.fp-type-menu'); if(m) m.classList.remove('open'); } });
 
 function floorplanContent(ctx){
+  /* No empty state and no call to action. An unmeasured room is not a
+     blank page to be offered something on — it is a 10 x 10 box waiting
+     to be dragged into shape, which roomDims() already returns for any
+     room it has no entry for. The room you are about to measure is the
+     thing on screen. */
   const d=roomDims(ctx.room);
   const floorArea=d.w*d.l;
   const perimeter=2*(d.w+d.l);
@@ -37591,7 +37739,34 @@ function roomMeas(room){
 /* Which rooms have been measured. In a real project this comes from the
    Measurements tab; here one room is left unmeasured on purpose so the
    empty state is something you can actually look at. */
-const MEAS_SKIP = ['Garage'];
+/* A bedroom, not the garage. A garage is left unmeasured as a matter of
+   course — it is not part of a home's square footage — so using it as
+   the unmeasured example made the gap look like a convention rather
+   than like work outstanding, which is what the empty state is for. */
+let MEAS_SKIP = ['Bedroom 2'];
+/* One list owns whether a room has been measured, and everything that
+   asks — the group card, the scope's coverage figure, the measurement
+   rollups — reads it through roomMeasured(). A room leaves the list when
+   its plan is actually set; the hook is here for whatever ends up making
+   that call in the editor. */
+function measureRoom(room){
+  const i = MEAS_SKIP.indexOf(room);
+  if(i === -1) return;
+  MEAS_SKIP.splice(i, 1);
+  if(typeof toast === 'function') toast(room + ' measured');
+  if(typeof renderAll === 'function') renderAll();
+}
+/* From the group card: the room's plan beside what you were reading,
+   not instead of it. You are measuring the room because of something in
+   the scope, and that something should stay on screen. */
+function measureGroupGo(room){
+  if(typeof selectGroup === 'function') selectGroup(room);
+  if(typeof setModelView === 'function') setModelView('2d');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
+}
 function roomMeasured(room){
   if(!room) return false;
   if(typeof PROJ_MODE !== 'undefined' && PROJ_MODE === 'draft-empty') return false;
@@ -39944,7 +40119,7 @@ function _renderScopePageHtml(opts){
             const _c = scopeCodeFor();
             if(_c) _f.push(`<span class="grp-pill grp-pill-id">${esc(_c)}</span>`);
             const _a = scopeAreaStr();
-            if(_a) _f.push(_factAreaHtml(_a));
+            if(_a) _f.push(_factAreaHtml(_a, scopeAreaTip()));
             return `<div class="grp-facts">${_f.join('')}</div>`;
           })()}
         </div>
@@ -44428,7 +44603,13 @@ function _grpTopModuleHtml(g, gCost){
   if(code) facts.push(`<span class="grp-pill grp-pill-id">${esc(code)}</span>`);
   /* Written as a number, not as a word: the figure is Circular, the unit
      is the label beside it. */
-  if(area) facts.push(_factAreaHtml(area));
+  if(area) facts.push(_factAreaHtml(area, `Measured floor area of ${g.name}.`));
+  /* Where the number would be. The unmeasured card has the same anatomy
+     as a measured one — one shows the figure, the other the way to get
+     it — rather than a gap you have to notice. */
+  else facts.push(`<button type="button" class="grp-measure"
+    onclick="measureGroupGo('${key}')"
+    title="Measure ${esc(g.name)} in Models">Measure${svgChevR ? svgChevR() : ''}</button>`);
   const desc = (typeof groupDescs !== 'undefined') ? (groupDescs[g.name] || '') : '';
   /* One line. Longer than that and the card becomes a paragraph people
      scroll past to reach the work, so the rest is behind More. */
@@ -44504,6 +44685,11 @@ function taskToMedia(id){
 }
 function scopeGroupToMedia(room){
   pmPin({scope:'group', room:room});
+  /* Pinning set the media pane's context but left the rail on whatever
+     was selected before, so the pane opened on the scope's media with a
+     group pinned under it. Select the group too: one selection, and
+     every pane shows the same group. */
+  if(typeof selectGroup === 'function') selectGroup(room);
   const other = (workMode === 'pano') ? (splitMode || 'shop') : workMode;
   _setPair('pano', other);
   _applyWorkMode();
