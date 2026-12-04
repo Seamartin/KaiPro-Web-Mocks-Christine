@@ -4723,10 +4723,37 @@ body.is-split .work-nav-pane[data-pane="b"]{flex:1 1 0;border-left:1px solid var
   background:none;border:1px solid transparent;cursor:pointer;
   font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;color:var(--t2);white-space:nowrap}
-.pane-view-b:hover{color:var(--ink);border-color:var(--stroke);background:var(--white)}
+/* No box until you reach for it, then the sunken well. White on a band
+   this close to white gave the box nothing to be — only the hairline
+   showed, so the hover read as an outline appearing rather than as a
+   control lighting up. */
+.pane-view-b:hover{color:var(--ink);border-color:var(--stroke);background:var(--sunken)}
 .pane-view.is-open .pane-view-b{color:var(--ink);border-color:var(--ink);background:var(--white)}
 .pane-view-b svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;
   stroke-linecap:square;stroke-linejoin:miter}
+/* "Expanded" on its own was a state, not a choice — it read as a fact
+   about the pane rather than one of several ways to look at it. The
+   word says which question the chip answers. It is the quiet half:
+   same face and size, dropped to the label colour, so the eye still
+   lands on the answer and the label qualifies it. */
+/* Tight to the colon. At 7px plus the button's own gap the label and
+   the value read as two separate things sitting near each other
+   rather than as one phrase. */
+.pane-view-k{flex:none;color:var(--t3);margin-right:0}
+.pane-view-k::after{content:':'}
+.pane-view-b:hover .pane-view-k,
+.pane-view.is-open .pane-view-k{color:var(--t2)}
+/* Label and value in the two voices this app already uses for a label
+   and a value — mono small caps for the question, Circular for the
+   answer, the same pair as JOB over Acquisition on the overview. All
+   one face, the whole chip read as a single uppercase run and the word
+   View competed with the view it was naming. */
+.pane-view-b{gap:5px}
+/* Under the title, not beside it. At 11.5 the view name carried nearly
+   the weight of the pane's own name and the two competed for first
+   read; the title should win that every time. */
+.pane-view-now{font-family:var(--body);font-size:10.5px;font-weight:500;
+  letter-spacing:0;text-transform:none;color:var(--ink)}
 .pane-tools{position:relative;flex:none;display:inline-flex;align-items:center}
 .pane-tools-b{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 7px;
   background:none;border:1px solid transparent;cursor:pointer;
@@ -25144,6 +25171,7 @@ function _paneViewHtml(mode){
     <button type="button" class="pane-view-b" aria-haspopup="menu" aria-expanded="${open}"
       onclick="event.stopPropagation();viewMenuToggle('${mode}')"
       title="${esc(view.k)}" aria-label="${esc(view.k)}"
+      ><span class="pane-view-k">View</span
       ><span class="pane-view-now">${esc(spec.now || view.k)}</span
       ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
     ${open ? _tabMenuHtml(mode, {name: spec.name, now: spec.now, groups: [view]}, [], true) : ''}
