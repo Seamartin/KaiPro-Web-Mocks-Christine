@@ -61,8 +61,6 @@ body{display:flex;flex-direction:row}
    exactly 72px and nothing behind it shifts. */
 .global-nav-logo{flex:0 0 56px;height:56px;background:var(--ink,#1A1A1A);display:flex;
   align-items:center;justify-content:center;position:relative}
-.global-nav-logo::after{content:'';position:absolute;right:0;top:50%;
-  transform:translateY(-50%);width:1px;height:30px;background:rgba(255,255,255,.18)}
 .global-nav-logo svg{height:18px;width:auto;display:block}
 /* The wordmark's fills are baked into the paths, so they are overridden
    here rather than in the markup. */
@@ -155,7 +153,12 @@ body.gnav-float .global-nav-body:focus-within{transform:none;opacity:1;pointer-e
 body.gnav-float.kai-photo-overlay-open::before{display:none}
 
 /* ── TOP BAR ── */
-.tb{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;padding:0 20px;gap:0;z-index:220;transition:height .18s ease-out;position:relative}
+/* A hairline under the demo strip. Two black bars stacked read as one
+   tall bar, which puts the scaffolding and the product in the same
+   frame; the rule says where ours stops and Kai's starts. Inside the
+   height, so nothing below it shifts. */
+.tb{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;padding:0 20px;gap:0;z-index:220;transition:height .18s ease-out;position:relative;box-shadow:inset 0 -1px 0 rgba(255,255,255,.16)}
+body.tb-hidden .tb{box-shadow:none}
 body.tb-hidden .tb{overflow:hidden}
 /* Collapse chevron on the far right of the black bar */
 .tb-collapse{margin-left:10px;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.55);cursor:pointer;transition:color .12s,border-color .12s,background .12s}
@@ -224,15 +227,77 @@ body.tb-hidden .tb-reveal{display:inline-flex}
 .btn svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6;fill:none}
 .btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
 
-/* Narrow viewports: the steps give up their labels and keep their numbers,
-   so the stepper stops squeezing the address and the actions beside it.
-   The step you are on keeps its label — that is the one worth reading. */
-@media (max-width:1320px){
-  .app-toolbar .stage:not(.active) .stage-info{display:none}
-  .app-toolbar .stage:not(.active){gap:0;padding-left:8px;padding-right:8px}
+/* The bar holds the job's tabs now, so the ladder that sheds the stepper
+   starts far earlier than it used to — at 1320 the stepper's last caption
+   was running under the primary action. It gives up its labels first,
+   then its captions, then the whole stepper: the tabs are navigation and
+   the stepper is a status read, so the status is what yields.
+   The steps you are not on go first; the one you are on is the one worth
+   reading. */
+/* Written against `body` so these outrank the base .app-toolbar .stages
+   rule further down the sheet, which is the same specificity and wins on
+   order alone. */
+body .app-toolbar .stages{display:none}
+/* Divides which job you are in from where you are in it. Inset rather
+   than full height on purpose: a rule running the whole bar reads as a
+   column edge and invites the question of what it should line up with
+   below — and the answer would have to be the rail, which moves. This
+   one separates two groups of controls in the same bar, so it owes
+   nothing to anything underneath it. */
+/* Three zones. The rule is a divider between two groups of controls in
+   the same bar, and the same rule the Kai mark gets, down to its 30px
+   height and the 16px it stands off the address: not a column edge, so
+   it owes nothing to the rail and the panel hiding does not touch it. */
+body .app-toolbar .tb-left{flex:0 0 auto;min-width:0;display:flex;align-items:center}
+body .app-toolbar .tb-div{flex:none;width:1px;height:30px;
+  margin:0 22px 0 0;background:rgba(255,255,255,.18)}
+/* 44px of right padding put the second rule 60px off the street where
+   the first sits 22px off it. The address is spaced the same on both
+   sides now, so the two rules stand off the text by the same amount. */
+body .app-toolbar .tb-address{padding-right:22px}
+/* The tabs take the middle and sit centred in it. */
+body .app-toolbar .app-tabs{flex:1 1 auto;min-width:0;justify-content:center}
+/* Hand off, the bell and the avatar end the bar. */
+body .app-toolbar .tb-right{flex:0 0 auto;margin-left:auto;display:flex;
+  align-items:center;gap:10px;padding-left:16px}
+@media (max-width:1680px){
+  body .app-toolbar .stage:not(.active) .stage-info{display:none}
+  body .app-toolbar .stage:not(.active){gap:0;padding-left:8px;padding-right:8px}
 }
-@media (max-width:1080px){
-  .app-toolbar .stage .stage-label{font-size:12px}
+@media (max-width:1460px){
+  body .app-toolbar .stages{gap:18px;padding:0 14px}
+  body .app-toolbar .stage .stage-label{font-size:12px}
+}
+/* Tighter tabs before anything of theirs is given up. */
+@media (max-width:1360px){
+  .app-tabs .wmode{padding:0 2px 0 10px}
+  .app-tabs .wmode-split{width:20px;margin-right:4px}
+}
+/* Below this the stepper is the thing that cannot be afforded. It is a
+   read of where the job stands, which the Overview tab also answers;
+   the tabs are how you move, and they stay. */
+@media (max-width:1240px){
+  body .app-toolbar .stages{display:none}
+}
+/* ── Narrow: the checkbox goes above the name ────────────────────────
+   Side by side, each tab costs its name plus a 24px box plus the gaps
+   either side of it, and six of those are what pushed Models and
+   Documents off the end. Stacked, the box sits over the name and the
+   tab is only as wide as its word — the same trade the rest of the
+   narrow work makes, a little height for the width, and the bar has 56px
+   to spend on it. The checkbox and the tools caret share the upper line,
+   the name takes the lower one. */
+@media (max-width:1100px){
+  body .app-toolbar .tb-address{padding:0 18px 0 16px}
+  body .app-tabs .wmode-wrap{flex-wrap:wrap;align-content:center;justify-content:center;
+    padding:0 9px;row-gap:2px}
+  body .app-tabs .wmode-split{order:1;width:20px;height:16px;margin:0}
+  body .app-tabs .wmode-tools{order:2;width:16px;height:16px;margin:0}
+  body .app-tabs .wmode{order:3;flex:1 0 100%;height:16px;line-height:16px;padding:0;
+    justify-content:center;text-align:center;letter-spacing:.06em}
+  /* The underline is the tab's, so it spans the stack, not just the name. */
+  body .app-tabs .wmode-wrap.active::after{left:4px;right:4px}
+  body .app-tabs .view-menu{left:auto;right:0}
 }
 
 /* ── STAGE STEPPER ── */
@@ -346,6 +411,49 @@ body.tb-hidden .tb-reveal{display:inline-flex}
    dark ink surface so the whole "which project + where in the flow" story
    lives in a single row. */
 .app-toolbar{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;position:relative;z-index:100}
+/* ── The job's tabs, in the dark bar ─────────────────────────────────
+   The markup is the panel's, so the class names are its own; what
+   changes here is the ground they sit on. White at 60%, full white for
+   the one you are on, and the open tab underlined in accent along the
+   bar's bottom edge — the tab and the property it belongs to read as
+   one band instead of a dark strip of identity above a pale strip of
+   navigation. */
+.app-tabs{display:flex;align-items:center;height:56px;min-width:0;overflow:hidden;flex:0 1 auto}
+.app-tabs .wmode-tabs{display:flex;align-items:center;gap:0;height:100%}
+.app-tabs .wmode-wrap{position:relative;display:flex;align-items:center;height:100%}
+.app-tabs .wmode{height:100%;padding:0 4px 0 14px;display:inline-flex;align-items:center;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.6);background:none;border:0;
+  cursor:pointer;white-space:nowrap;transition:color .12s}
+.app-tabs .wmode:hover,.app-tabs .wmode-wrap.active .wmode{color:#FFFFFF}
+.app-tabs .wmode-wrap.active::after{content:'';position:absolute;left:10px;right:10px;
+  bottom:0;height:3px;background:var(--accent);pointer-events:none}
+/* The checkbox keeps the square mark it has everywhere else; only its
+   colours change, because the ground did. */
+.app-tabs .wmode-split{width:24px;height:24px;margin-right:8px;display:grid;place-items:center;
+  flex:none;background:none;border:0;cursor:pointer;padding:0}
+.app-tabs .wmode-box{width:13px;height:13px;display:grid;place-items:center;box-sizing:border-box;
+  background:none;border:1.5px solid rgba(255,255,255,.5);transition:background .12s,border-color .12s}
+.app-tabs .wmode-split:hover .wmode-box{border-color:#FFFFFF}
+.app-tabs .wmode-split.is-on .wmode-box{background:#FFFFFF;border-color:#FFFFFF}
+.app-tabs .wmode-box svg{width:10px;height:10px;fill:none;stroke:var(--ink);stroke-width:2;
+  stroke-linecap:butt;stroke-linejoin:miter;opacity:0}
+.app-tabs .wmode-split.is-on .wmode-box svg{opacity:1}
+.app-tabs .wmode-split.is-locked{cursor:default}
+.app-tabs .wmode-split:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* The tools caret and its menu come up with the tab. The menu is the
+   panel's own, so it keeps the panel's light styling — it just hangs off
+   a dark bar now. */
+.app-tabs .wmode-tools{display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;margin-right:6px;background:none;border:0;cursor:pointer;
+  color:rgba(255,255,255,.6);padding:0}
+.app-tabs .wmode-tools:hover,.app-tabs .wmode-tools.is-open{color:#FFFFFF}
+.app-tabs .wmode-tools svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6}
+.app-tabs .view-menu{position:absolute;top:calc(100% - 6px);left:0;z-index:300;
+  background:var(--white);border:1px solid var(--stroke);color:var(--ink);
+  box-shadow:0 10px 28px rgba(0,0,0,.18)}
+/* .work-hdr is inside the panel's own document, so the rules that hide
+   its copy of the row live in the panel's stylesheet, not this one. */
 .app-toolbar .tb-mark{background:var(--app-bg);height:56px;padding:0 18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .app-toolbar .tb-mark svg{height:18px;width:auto;display:block}
 .app-toolbar .tb-address{flex-shrink:0;padding:0 44px 0 22px;height:56px;display:flex;
@@ -537,7 +645,7 @@ body.tb-hidden .tb-reveal{display:inline-flex}
 .dsp-default{flex-shrink:0;padding:3px 8px;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--midtone,#7D7469)}
 .dsp-check{flex-shrink:0;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink,#1A1A1A);background:var(--white,#fff)}
 .dsp-row.is-on .dsp-check{background:var(--ink,#1A1A1A)}
-.dsp-check svg{width:12px;height:12px;stroke:var(--white,#fff);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dsp-check svg{width:12px;height:12px;stroke:var(--white,#fff);stroke-width:2.2;fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 /* Actions right-aligned; the primary here is ink, not the accent — the yellow
    is spent on the toolbar CTA that opened this. */
 .dsp-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
@@ -649,7 +757,7 @@ body{flex-direction:column}
     <button class="gnav-item on" type="button" aria-current="page"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5'/><path d='M7 13.2 12 9l5 4.2V18H7v-4.8Z'/><path d='M10.6 18v-2.6h2.8V18'/></svg><span class="lbl">Properties</span></button>
     <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M13.5 4.2 19.8 10.5l-2.6 2.6-6.3-6.3 2.6-2.6Z'/><path d='m11.6 8.6-7 7a1.6 1.6 0 0 0 0 2.3l1.5 1.5a1.6 1.6 0 0 0 2.3 0l7-7'/></svg><span class="lbl">Contractors</span></button>
     <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='m12 3 8 4.3v9.4L12 21l-8-4.3V7.3L12 3Z'/><path d='m4 7.3 8 4.4 8-4.4M12 11.7V21'/></svg><span class="lbl">Products</span></button>
-    <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3.5' y='4' width='17' height='16'/><path d='M3.5 9.5h17M9.5 9.5V20M9.5 15h11'/></svg><span class="lbl">Templates</span></button>
+    <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3.5' y='4' width='17' height='16'/><path d='M3.5 9.5h17M9.5 9.5V20M9.5 15h11'/></svg><span class="lbl">Price Books</span></button>
     <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8.5' r='2.9'/><path d='M3.5 19c0-2.7 2.5-4.6 5.5-4.6s5.5 1.9 5.5 4.6'/><circle cx='17' cy='9' r='2.3'/><path d='M15.2 14.6c2.9-.5 5.3 1.3 5.3 4.4'/></svg><span class="lbl">Users</span></button>
     <span class="gnav-sp"></span>
     <button class="gnav-item" type="button"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 8.5h16M4 15.5h16'/><circle cx='9.5' cy='8.5' r='2.2'/><circle cx='15' cy='15.5' r='2.2'/></svg><span class="lbl">Org<br>Settings</span></button>
@@ -679,15 +787,23 @@ body{flex-direction:column}
          same name apart. Run together on one line at one weight they
          were a single long string to read through; stacked, the street
          is read and the rest is there when it is needed. -->
+    <div class="tb-left">
     <span class="tb-address"><b>3484 South Main Street</b><i>Wilmington, NC 28401</i></span>
-    <!-- Group by + Filters moved to the right panel's work-hdr tab bar. -->
+    </div>
+    <!-- The job's tabs. Built in the panel, where their state lives, and
+         posted up as markup; this is the slot they land in. One bar for
+         the property and the tabs, rather than a dark bar of identity
+         with a pale strip of navigation under it. -->
+    <div class="tb-div" aria-hidden="true"></div>
+    <div class="app-tabs" id="appTabs" aria-label="Job"></div>
     <!-- Inline progress stepper (renderStages writes into #stages). -->
-    <div class="stages" id="stages"></div>
+    <div class="stages" id="stages" hidden></div>
     <!-- Cancel Change Order — only shown when the iframe reports staged
          change-order edits (kai-edit-mode: on:true) AND the stage is one
          where change orders happen (published / closeout). Ghost button
          sits to the LEFT of the primary CTA so the destructive action
          doesn't pull focus. -->
+    <div class="tb-right">
     <button class="btn-ghost" id="appCancelCoBtn" onclick="triggerIframeCancelCo()" hidden>Cancel change order</button>
     <span class="btn-tooltip-wrap" id="appApproveWrap">
       <!-- "Held by <name>" used to sit here, left of the action. Off for
@@ -709,6 +825,7 @@ body{flex-direction:column}
          than one that plainly doesn't. Sits last so it reads as "who you
          are" rather than as another action in the row. -->
     <span class="avatar app-avatar" aria-hidden="true">QH</span>
+    </div>
   </div>
 
   <!-- UPPER NAV: just the state bar now. Stepper moved into the app-toolbar. -->
@@ -844,7 +961,7 @@ input{font:inherit}
 .clip-nm.ok em{color:rgba(255,255,255,.75)}
 .clip-nm.ok:hover{background:rgba(0,0,0,.85);color:#fff}
 .clip-nm.ok:hover em{color:var(--w3)}
-.clip-tick{width:11px;height:11px;flex-shrink:0;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.clip-tick{width:11px;height:11px;flex-shrink:0;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 .clip-bar{position:absolute;left:0;right:0;bottom:0;height:0;z-index:6}
 .clip.started .clip-bar{height:4px;background:rgba(255,255,255,.5)}
 .clip-sh{position:absolute;inset:0;z-index:3;background:rgba(16,16,16,.5)}
@@ -999,7 +1116,7 @@ input{font:inherit}
 .stk.sel .fring{border-width:3px;border-color:#fff}
 .ck{position:absolute;right:5px;bottom:5px;z-index:4;width:18px;height:18px;background:#fff;color:var(--ink);display:none;align-items:center;justify-content:center}
 .stk.sel .ck{display:inline-flex}
-.ck svg{width:10px;height:10px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ck svg{width:10px;height:10px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 
 .box{margin-top:13px;border:1px solid var(--accent);background:var(--d-panel);padding:12px}
 .box-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -2154,8 +2271,8 @@ body.sb-rowmenus .sb-dots{visibility:visible}
    and the flag was too small to read anyway, so it cost legibility without
    buying meaning. A bare mark is enough: it says something is waiting, and
    the menu says what. */
-#af .af-attn-badge{position:absolute;top:-5px;right:-5px;display:block;width:10px;height:10px;background:var(--error,#C0443A);border:1.5px solid var(--white);pointer-events:none;box-sizing:border-box}
-#af .af-attn-badge:empty{display:none}
+/* The badge that sat on the Filters button's corner is gone; the rule is
+   kept out rather than left to style an element nothing renders. */
 #af .af-btn{position:relative;overflow:visible}
 #af .af-attn-mk{display:inline-flex;align-items:center;justify-content:center;color:var(--white)}
 /* The flag artwork uses a -1.6 .. 25.2 viewBox, so setting a small width
@@ -2353,7 +2470,11 @@ body.sb-rowmenus .sb-dots{visibility:visible}
    Shared primitive. Media-forward + attention-forward.
    This component is reused on mobile as the contractor task list.
    ════════════════════════════════════════════════ */
-.sidebar{flex:0 0 38%;min-width:420px;max-width:60%;display:flex;flex-direction:column;background:var(--white);overflow:hidden;border-right:1px solid var(--stroke);container:sb / inline-size}
+/* No border here. The drag handle sitting over this edge draws its own
+   1px rule — the one that lights up on hover and while dragging — and a
+   border here put a second line 4px from it. One edge, one line, and it
+   is the line you can grab. */
+.sidebar{flex:0 0 38%;min-width:420px;max-width:60%;display:flex;flex-direction:column;background:var(--white);overflow:hidden;container:sb / inline-size}
 .sb-hdr{height:44px;padding:0 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--stroke);flex-shrink:0;background:var(--white)}
 .sb-hdr-title{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);flex-shrink:0}
 .sb-hdr-sp{flex:1}
@@ -2825,7 +2946,7 @@ body.sb-rowmenus .task-row:hover .sb-dots,
    the actrow so having two ways to approve was ambiguous. */
 body.proj-mode-draft .task-check,body.proj-mode-work .task-check,body.proj-mode-closeout .task-check{display:none}
 .task-check:hover{border-color:var(--midtone)}
-.task-check svg{width:12px;height:12px;stroke:var(--white);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.task-check svg{width:12px;height:12px;stroke:var(--white);stroke-width:2;fill:none;stroke-linecap:butt;stroke-linejoin:miter;opacity:0}
 .task.approved .task-check{background:var(--success);border-color:var(--success)}
 .task.approved .task-check svg{opacity:1}
 
@@ -3479,6 +3600,13 @@ body.sb-collapsed .handle:hover .grip::after{border-color:var(--ink)}
    ════════════════════════════════════════════════ */
 .work{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--app-bg);overflow:hidden}
 .work-hdr{height:44px;background:var(--white);border-bottom:1px solid var(--stroke);display:flex;align-items:center;padding:0 14px;gap:2px;flex-shrink:0;container:work-hdr / inline-size}
+/* The tabs are shown in the dark bar now. This row still builds them —
+   their state, their menus and anything that measures the row all read
+   from it — but it does not show them a second time. */
+.work-hdr .wmode-tabs{display:none}
+/* And with them hidden the strip is usually empty, so it stops claiming
+   a row of its own; it comes back the moment it holds anything else. */
+.work-hdr:not(:has(> *:not(.wmode-tabs))){display:none}
 .wmode-tabs{display:flex;align-items:center;gap:2px;height:100%}
 /* Per-tab tool slot (currently only the Progress tab's photo filter) —
    pinned to the right end of the tabs row. */
@@ -3597,7 +3725,7 @@ body.wsplit-resizing iframe{pointer-events:none}
   border:1px solid var(--stroke);transition:background .12s,border-color .12s}
 .wmode-split:hover .wmode-box{border-color:var(--ink)}
 .wmode-box svg{width:9px;height:9px;fill:none;stroke:var(--white);stroke-width:2;
-  stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .1s}
+  stroke-linecap:butt;stroke-linejoin:miter;opacity:0;transition:opacity .1s}
 .wmode-split.is-on .wmode-box{background:var(--ink);border-color:var(--ink)}
 .wmode-split.is-on .wmode-box svg{opacity:1}
 .wmode-split.is-locked{cursor:default}
@@ -4519,16 +4647,175 @@ body.is-split .wmode-wrap.in-split::after{content:'';position:absolute;left:14px
    to add. */
 .work-nav{padding:0}
 .work-nav-pane{display:flex;align-items:center;justify-content:space-between;
-  gap:16px;min-width:0;padding:0 18px;box-sizing:border-box}
+  gap:16px;min-width:0;padding:0 18px;box-sizing:border-box;
+  container:wnav / inline-size}
+/* What yields first. The pane's name is the one thing in this half that
+   cannot be given up — a clipped "Medi…" tells you less than nothing —
+   so the title never shrinks and everything beside it does, in order:
+   the count, then the stepper's words, then the stepper. */
+.work-nav-l{flex:0 1 auto}
+.work-nav-step{flex:0 1 auto;min-width:0;overflow:hidden}
+.work-nav-r{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
+/* Arrows without boxes. Two outlined buttons read as the loudest thing
+   in a quiet band, and they are the least important thing in it. The box
+   comes back under the cursor, where it says "this is pressable". */
+.work-nav-step{display:flex;align-items:center;gap:2px}
+.shop-nav-btn.is-step{display:grid;place-items:center;width:26px;height:26px;padding:0;
+  gap:0;background:none;border:1px solid transparent;color:var(--t2);font-size:0}
+.shop-nav-btn.is-step svg{width:12px;height:12px;margin:0;flex:none}
+.shop-nav-btn.is-step:hover:not(:disabled){background:var(--white);
+  border-color:var(--stroke);color:var(--ink)}
+/* A disabled arrow keeps no box either. The base disabled rule fills it
+   with sunken and draws a border — both at the same specificity as the
+   is-step rule above, so they won the tie on source order and the one
+   dead arrow was the only boxed thing in the band. Opacity alone says
+   there is nothing further this way. */
+.shop-nav-btn.is-step:disabled{opacity:.3;cursor:default;
+  background:none;border-color:transparent;color:var(--t2)}
+/* What you are stepping through, and where in it you are. */
+.step-at{flex:none;padding:0 3px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+@container wnav (max-width:480px){ .step-at{display:none} }
+@container wnav (max-width:430px){
+  .work-nav-l .pane-m{display:none}
+}
+@container wnav (max-width:360px){
+  .work-nav-step{display:none}
+}
 body:not(.is-split) .work-nav-pane[data-pane="a"]{flex:1 1 auto}
 body:not(.is-split) .work-nav-pane[data-pane="b"]{display:none}
 body.is-split .work-nav-pane[data-pane="a"]{flex:0 0 var(--wsplit-a,50%)}
 body.is-split .work-nav-pane[data-pane="b"]{flex:1 1 0;border-left:1px solid var(--stroke)}
-.work-nav-l{display:flex;align-items:center;min-width:0;overflow:hidden}
+/* No overflow:hidden. The pane's view menu hangs off a control inside
+   this box, and a clipped row clipped the menu with it — the chevron
+   opened and nothing appeared. Each child is kept from overflowing on
+   its own instead. */
+.work-nav-l{display:flex;align-items:baseline;gap:10px;min-width:0}
+.work-nav-l .pgd-crumbs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The pane's name, in the heading face. It is the one piece of this band
+   that says what you are looking at, so it is the one piece set as a
+   title rather than as a label. */
+/* 15px at -.005em: .pgd-scope-grp-name, the group heading inside the
+   scope table — "Kitchen ›". The band names the pane and the table names
+   the group within it, so the two sit a level apart in the page but read
+   at one size; anything bigger in the band made the pane's name compete
+   with the content under it. */
+.pane-t{flex:none;margin:0;font-family:var(--display);font-size:15px;font-weight:700;
+  letter-spacing:-.005em;line-height:1.2;color:var(--ink);white-space:nowrap}
+/* The title as the way back: it looks like the title until you point at
+   it, because a pane name that announced itself as a button would read
+   as a control rather than as where you are. */
+.pane-t-back{margin:0;padding:0;background:none;border:0;font:inherit;color:inherit;
+  letter-spacing:inherit;cursor:pointer;transition:color .12s}
+.pane-t-back:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* Beside it, the trail drops to a quiet line: it qualifies the title
+   rather than competing with it. */
+.work-nav-l .pgd-crumbs{min-width:0;overflow:hidden}
+.work-nav-l .pgd-crumb,.work-nav-l .pgd-crumb.is-here{font-family:var(--body);
+  font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--t2)}
+.work-nav-l .pgd-crumb.is-here{color:var(--t2)}
+.work-nav-l .pgd-crumb:not(.is-here):hover{color:var(--ink)}
+/* Full view and close, at the end of the pane's own half. */
+.pane-m{flex:none;font-family:var(--body);font-size:12.5px;color:var(--t2);white-space:nowrap}
+/* The pane's view switch: what it is showing, and the chevron that
+   changes it. Quiet — it reports a setting, it is not the heading — and
+   it names the current view so the pane does not have to be opened to
+   find out which one is on. */
+/* The view chip is named, because which view you are in is a fact you
+   should be able to read. The tools button is an icon, because what is
+   behind it is a drawer of settings, not an answer. */
+.pane-view{position:relative;flex:none;display:inline-flex;align-items:center}
+.pane-view-b{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 7px;
+  background:none;border:1px solid transparent;cursor:pointer;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap}
+/* No box until you reach for it, then the sunken well. White on a band
+   this close to white gave the box nothing to be — only the hairline
+   showed, so the hover read as an outline appearing rather than as a
+   control lighting up. */
+.pane-view-b:hover{color:var(--ink);border-color:var(--stroke);background:var(--sunken)}
+.pane-view.is-open .pane-view-b{color:var(--ink);border-color:var(--ink);background:var(--white)}
+.pane-view-b svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:square;stroke-linejoin:miter}
+/* "Expanded" on its own was a state, not a choice — it read as a fact
+   about the pane rather than one of several ways to look at it. The
+   word says which question the chip answers. It is the quiet half:
+   same face and size, dropped to the label colour, so the eye still
+   lands on the answer and the label qualifies it. */
+/* Tight to the colon. At 7px plus the button's own gap the label and
+   the value read as two separate things sitting near each other
+   rather than as one phrase. */
+.pane-view-k{flex:none;color:var(--t3);margin-right:0}
+.pane-view-k::after{content:':'}
+.pane-view-b:hover .pane-view-k,
+.pane-view.is-open .pane-view-k{color:var(--t2)}
+/* Label and value in the two voices this app already uses for a label
+   and a value — mono small caps for the question, Circular for the
+   answer, the same pair as JOB over Acquisition on the overview. All
+   one face, the whole chip read as a single uppercase run and the word
+   View competed with the view it was naming. */
+.pane-view-b{gap:5px}
+/* Under the title, not beside it. At 11.5 the view name carried nearly
+   the weight of the pane's own name and the two competed for first
+   read; the title should win that every time. */
+.pane-view-now{font-family:var(--body);font-size:10.5px;font-weight:500;
+  letter-spacing:0;text-transform:none;color:var(--ink)}
+.pane-tools{position:relative;flex:none;display:inline-flex;align-items:center}
+.pane-tools-b{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 7px;
+  background:none;border:1px solid transparent;cursor:pointer;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap;
+  transition:color .12s,border-color .12s,background .12s}
+.pane-tools-b:hover{color:var(--ink);border-color:var(--stroke);background:var(--white)}
+.pane-tools.is-open .pane-tools-b{color:var(--ink);border-color:var(--ink);background:var(--white)}
+.pane-tools-b svg{width:10px;height:10px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+/* It hangs from the control, which sits at the left of the band, so it
+   opens to the right of it rather than off the band's left edge. */
+body .pane-view .view-menu{top:calc(100% + 2px);left:0;right:auto;
+  min-width:0;width:max-content}
+/* the chip already says this is the view; the header would say it twice */
+/* One view per row, the one you are in filled. */
+.view-menu.is-list{min-width:132px;padding:4px 0}
+.view-menu-it.is-pick{width:100%;padding:7px 14px;gap:9px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.view-menu-it.is-pick svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.view-menu-it.is-pick.is-on{background:var(--sel-wash);color:var(--ink)}
+.view-menu-it.is-pick:hover,
+.view-menu-it.is-pick.is-on:hover{background:var(--accent);color:var(--ink)}
+body .pane-tools .view-menu{top:calc(100% + 2px);right:0;left:auto}
+.pane-acts{flex:none;display:flex;align-items:center;gap:2px;margin-left:8px}
+/* The arrows say it. The word beside them was as wide as some of the
+   pane names it sat across from, on a control that does one thing. */
+.pane-lnk{display:grid;place-items:center;width:30px;height:30px;padding:0;
+  background:none;border:0;cursor:pointer;color:var(--t2)}
+.pane-lnk:hover{color:var(--ink)}
+.pane-lnk:hover{background:var(--sunken)}
+/* Matched to the × beside it. At 13px with a 1.5 stroke the arrowheads
+   were short arms drawn in a thick line and filled in as blobs, which
+   read as a heavier, larger mark than the × — the two sit side by side
+   and have to weigh the same. 12px at 1.1 puts the ink at the ×'s and
+   leaves the heads open. */
+.pane-lnk svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.1;
+  stroke-linecap:square;stroke-linejoin:miter}
+.pane-x{width:30px;height:30px;display:grid;place-items:center;background:none;border:0;
+  cursor:pointer;font-size:17px;line-height:1;color:var(--t2)}
+.pane-x:hover{background:var(--sunken);color:var(--ink)}
+/* The band and the rail's utility row are one strip of paper across the
+   divider, so they are one height: 44px, the rail's. The title fits it
+   at 15px, which is the size it should have been all along. */
+.work-nav{height:44px}
 .work-nav-step{flex:none;display:flex;gap:6px}
 /* A document's own controls, handed up to the band. They keep the sizes
    they had in the bar they came from; the band only has to stop them
    stretching and keep them on one line. */
+/* The stepper's slot clips, so that a long label shrinks rather than
+   pushing the band wide. The document bar borrows the same slot for its
+   tools — and those open menus that drop below the band, which the clip
+   was swallowing whole: Export opened and nothing appeared. */
+.work-nav-step.work-nav-doc{overflow:visible}
 .work-nav-doc{align-items:center;gap:9px;min-width:0}
 .work-nav-doc > *{flex:none}
 .work-nav-doc .art-tool-sel{max-width:230px}
@@ -5670,6 +5957,7 @@ body.wk-open .pgd-mediasec.is-sticky{z-index:60}
 .oa-c-art b{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink)}
 .oa-c-art i{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
   letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.oa-c-art i.is-approved{color:var(--success,#2E9048)}
 .oa-c-note{font-family:var(--body);font-size:13px;line-height:1.45;color:var(--t2);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .oa-c-diff{text-align:right;font-family:var(--body);font-size:14px;font-weight:700;
@@ -6027,7 +6315,7 @@ body.wk-open .pgd-mediasec.is-sticky{z-index:60}
   display:inline-flex;align-items:center;justify-content:center}
 .ov-pick-row input:checked{background:var(--ink);border-color:var(--ink)}
 .ov-pick-row input:checked::after{content:'';display:block;width:10px;height:10px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/contain}
 .ov-pick-nm{flex:0 1 auto;min-width:0;font-family:var(--body);font-size:13px;font-weight:700;
   color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov-pick-rl{flex:0 1 auto;min-width:0;margin-left:auto;font-family:var(--body);font-size:12px;
@@ -6447,6 +6735,17 @@ body.wk-open .pgd-mediasec.is-sticky{z-index:60}
   .ov-edit,.ov-edit-set{align-self:flex-start}
   .ov-grid{gap:13px 18px}
   .ov-row,.ov-cra-row,.ov-act-hd{padding-left:16px;padding-right:16px}
+}
+/* At a pane's width the section header runs out of room: the title, the
+   count that belongs to it and the card's controls cannot share one line
+   under about 420px, and nothing in the row was allowed to wrap, so the
+   header pushed 45px past the card. The title takes the row and the
+   controls drop under it, right-aligned — the trade the whole narrow
+   layout makes, a little height for the width. */
+@container ov (max-width:420px){
+  .ov-sec-hd{flex-wrap:wrap;row-gap:10px}
+  .ov-sec-lbl{flex:1 1 100%}
+  .ov-sec-ctl{margin-left:auto}
 }
 /* Narrower still: the budget stops being a right-hand column and becomes
    the line under the address, so neither gets squeezed to a wrap. */
@@ -6903,6 +7202,83 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
 .pgd-sub-val{font-family:var(--body);font-size:12px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
 /* ── White header box: breadcrumbs + title + details ─────────────────── */
 .pgd-hdr-box{background:var(--white);border:1px solid var(--stroke);padding:11px 14px;display:flex;flex-direction:column;gap:10px}
+/* The group's top module. */
+.grp-top .sec-taskcard-hdr-l{display:flex;flex-direction:column;gap:8px;min-width:0}
+.grp-top-ttl{display:flex;align-items:center;gap:8px;min-width:0}
+.grp-tag{flex:none;width:20px;height:20px;display:grid;place-items:center;padding:0;
+  background:none;border:0;cursor:pointer;color:var(--t3)}
+.grp-tag:hover{color:var(--ink)}
+.grp-tag.has-lbl{color:var(--ink)}
+.grp-tag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;
+  stroke-linejoin:miter}
+.grp-tag.has-lbl svg circle{fill:currentColor}
+.grp-lbl-in{flex:1 1 auto;min-width:0;max-width:300px;height:28px;padding:0 8px;
+  background:var(--white);border:1px solid var(--ink);outline:none;
+  font-family:var(--body);font-size:14px;font-weight:400;color:var(--ink)}
+.grp-lbl-in::placeholder{color:var(--t3)}
+.grp-facts{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.grp-pill{display:inline-flex;align-items:center;height:20px;padding:0 8px;
+  background:var(--sunken);border-radius:6px;font-family:var(--mono);font-size:8.5px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);
+  white-space:nowrap}
+.grp-pill-id{letter-spacing:.14em}
+/* The group header is a door, so the whole strip answers the cursor and
+   the whole strip takes the click. The name alone was the target before,
+   which made the census beside it look like a different kind of thing. */
+.pgd-sec-hd.is-grplink{cursor:pointer;border-radius:0;transition:background .1s}
+/* The bright accent, the same as every other hover in the app, and
+   nothing else. The ink edge was a second mark saying the same thing,
+   and in this palette an ink bar reads as a selection that stuck. */
+.pgd-sec-hd.is-grplink:hover{background:var(--accent)}
+.pgd-sec-hd.is-grplink:hover .pgd-scope-grp-name{text-decoration:underline;
+  text-underline-offset:3px}
+.pgd-sec-hd.is-grplink:hover .pgd-scope-grp-go{transform:translateX(2px)}
+.pgd-scope-grp-go{transition:transform .12s}
+/* The counts inside stay their own targets. */
+.pgd-sec-hd.is-grplink .pgd-scope-grp-notes{position:relative;z-index:1}
+/* The status pill takes its state's colour, mark and all. */
+.gs-dia{width:8px;height:8px;flex:none;margin-right:5px;fill:currentColor}
+.grp-pill-st{color:var(--t2)}
+.grp-pill-st.gs-draft{background:var(--sunken);color:var(--t2)}
+.grp-pill-st.gs-inprogress{background:var(--info-fill,#E1EFFA);color:var(--info)}
+.grp-pill-st.gs-approved{background:var(--success-fill,#DFEFE3);color:var(--success)}
+/* Not a pill: a measurement is a fact about the room, not a state or an
+   ID. One face at one size, in ink, so it sits level with the pills
+   beside it rather than reading as a figure that wandered in. */
+.grp-area{display:inline-flex;align-items:baseline;gap:4px;font-family:var(--mono);
+  font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink);white-space:nowrap}
+.grp-area b{font:inherit;letter-spacing:inherit;color:inherit}
+/* It explains itself on hover, so it says so. */
+.grp-area.has-tip{cursor:pointer}
+/* As a link it keeps the look it had as a fact — the figure is the
+   point, not the chrome — and takes the app's hover. */
+.grp-area.is-link{padding:1px 5px;margin:0 -5px;background:none;border:0;
+  cursor:pointer;line-height:inherit}
+.grp-area.is-link:hover{background:var(--accent);color:var(--ink)}
+/* Reads as the area's sibling, in the same voice and the same slot, but
+   plainly pressable. */
+.grp-measure{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 7px 0 8px;
+  background:none;border:1px solid var(--stroke);cursor:pointer;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.grp-measure:hover{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.grp-measure svg{width:11px;height:11px;flex:none;stroke-width:1.6}
+
+/* A thin rule divides what the group IS from the line above it. */
+.grp-desc-row{display:flex;align-items:baseline;gap:14px;min-width:0;
+  padding-top:10px;border-top:1px solid var(--stroke)}
+.grp-desc-k{flex:none;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.grp-desc-v{flex:1 1 auto;min-width:0;font-family:var(--body);font-size:13px;
+  line-height:1.5;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp-desc-v.is-open{white-space:normal;overflow:visible;text-overflow:clip}
+.grp-desc-more{flex:none;padding:0;background:none;border:0;cursor:pointer;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t2);text-decoration:underline;
+  text-underline-offset:3px}
+.grp-desc-more:hover{color:var(--ink)}
 /* Group card title row — title on the left, bulk-approve CTA on the
    right (only surfaces in the Editor tab during Scope / Change order
    review). */
@@ -8000,7 +8376,7 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
   display:inline-flex;align-items:center;justify-content:center}
 .po-c-pick input:checked{background:var(--ink);border-color:var(--ink)}
 .po-c-pick input:checked::after{content:'';display:block;width:10px;height:10px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/contain}
 .po-table.is-picking .po-row:not(.po-head):not(.po-grp):hover{background:var(--accent)}
 .po-row.is-picked,.rec-table.is-docs .rec-row.is-picked{background:var(--sel-wash)}
 .po-row.is-picked:hover,.rec-table.is-docs .rec-row.is-picked:hover{background:var(--accent)}
@@ -8313,6 +8689,24 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
   minmax(92px,1.2fr) minmax(78px,.95fr)}
 .rec-table.is-slim{--rec-cols:22px minmax(110px,2.3fr) minmax(76px,1fr) minmax(92px,1.05fr)
   minmax(78px,.95fr) minmax(78px,.95fr) minmax(78px,.95fr)}
+/* One spine for the ledger and the detail it opens onto. Both already
+   address the same seven tracks — name, contractor, status, original,
+   adjustment, total — and a document row simply has no contractor, so
+   track 3 sits empty on it. That empty track is not dead space to
+   reclaim: collapsing it for the ledger alone, which is what the first
+   pass at "even columns" did, pulled every figure above out of line
+   with the same figure below.
+
+   So they share one template instead, and the evening happens to both.
+   DOCUMENT was taking 2.3fr and spending 451px on two words while the
+   three money columns shared what was left; now the name keeps the
+   width a wrapping task title needs and the other five divide the rest
+   equally. Same tracks, same padding, same gutters — the columns line
+   up because they are the same columns. */
+@container rec (min-width:900px){
+  body .rec-table.is-reg,
+  body .rec-detail{--rec-cols:22px minmax(0,1.9fr) repeat(5, minmax(0,1fr))}
+}
 .rec-row{display:grid;grid-template-columns:var(--rec-cols);
   gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--stroke);
   font-family:var(--body);font-size:14px;color:var(--ink)}
@@ -8648,6 +9042,17 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
    into the first label of the next with nothing between them that read
    as an ending. */
 .rec-detail{border-bottom:1px solid var(--midtone);background:var(--sunken);padding:0}
+/* ── The hole between STATUS and ORIGINAL ────────────────────────────
+   The status pill is left-aligned in its track, the figure beside it is
+   right-aligned in its own, so the slack in both columns pools in one
+   place — a gap wider than any other on the row, reading as a missing
+   column. The pill is 83px in a 126px track, which is where most of it
+   comes from. The task column, two tracks to the left, was truncating
+   product names at the same time. So the status track narrows to what
+   the pill needs and the width goes to TASK. Scoped to the detail: the
+   ledger row above it has different cells on these tracks. */
+.rec-detail{--rec-cols:22px minmax(110px,2.5fr) minmax(76px,1fr) minmax(92px,.88fr)
+  minmax(78px,.95fr) minmax(78px,.95fr) minmax(78px,.95fr)}
 /* ── The ledger's labels, on its rows ────────────────────────────────
    The header band is gone, so each cell carries its own label above its
    value in the page's label voice. It costs a line of height per row and
@@ -8720,12 +9125,23 @@ body.ref-closed .ref-fold svg{transform:rotate(0deg)}
 .rec-table.is-reg .rec-nm{font-weight:700}
 .rec-table.is-reg .rec-c-amt{font-weight:700}
 .rec-table.is-reg .rec-c-ch.is-pending{color:var(--ink)}
-.rec-table.is-reg .rec-none{font-size:14px;font-weight:500;color:var(--t3)}
+/* Sized by the cell it sits in, not by this rule. It was pinned to the
+   register's own 14px, and the detail tables nest INSIDE the register —
+   so in a change order's rows "None" printed at 14 beside figures set at
+   12 and 12.5, bigger than the numbers it stands in for. The register's
+   own rows are 14px/500, so they read exactly as before. */
+.rec-table.is-reg .rec-none{font-size:inherit;font-weight:inherit;color:var(--t3)}
 /* Quiet, because it is the absence of something rather than a value to
    read — but present, so the column reads as answered. Never struck
    through: Original is a struck column because its figures no longer
-   apply, and there is no figure here to cross out. */
-.rec-none{font-style:normal;color:var(--t3);text-decoration:none}
+   apply, and there is no figure here to cross out.
+
+   inline-block, not text-decoration:none. A strike set on an ancestor
+   propagates to every inline descendant and cannot be switched off from
+   inside — the declaration below it was dead, and "None" was being
+   crossed out in every Original column it appeared in. A non-inline box
+   is where the propagation stops. */
+.rec-none{display:inline-block;font-style:normal;color:var(--t3);text-decoration:none}
 
 /* ── The row's Download ──────────────────────────────────────────────
    A link, not a button: it sits in a row of data, and a filled control
@@ -8868,27 +9284,45 @@ input[type="range"],progress{accent-color:var(--ink)}
    The same shape the Scope tab's open rows use: the product with its
    supplier mark, its labour indented beneath on the tie. The amounts
    sit in the JOB TOTAL column and add up to the revised figure above. */
+/* Top-aligned, so a name running to three lines leaves the figures on
+   the line the name starts on rather than floating halfway down it. */
 .rec-dll{display:grid;grid-template-columns:var(--rec-cols);gap:12px;
-  align-items:center;padding:8px 18px;background-color:var(--white);
+  align-items:start;padding:8px 18px;background-color:var(--white);
   background-image:linear-gradient(var(--stroke),var(--stroke));
   background-size:calc(100% - 36px) 1px;background-position:18px 0;
   background-repeat:no-repeat}
 .rec-dll:hover{background-color:var(--accent)}
-.rec-dll-nm{grid-column:2;grid-row:1;display:flex;align-items:center;min-width:0;
-  padding-left:14px;font-family:var(--body);font-size:12px;color:var(--t2);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-dll-nm b{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.rec-dll-nm .sup-sq{width:19px;height:19px;margin-right:9px;font-size:7px}
+/* The product's whole name, wrapped. Clipped to one line it read as an
+   abbreviation of itself, and the part that identifies which of two
+   similar products this is tends to sit at the end. No indent either:
+   the mark starts on the same left edge as the task name above it, so
+   the block has one edge rather than a step. */
+.rec-dll-nm{grid-column:2;grid-row:1;display:flex;align-items:flex-start;
+  gap:9px;min-width:0;padding-left:0;font-family:var(--body);font-size:12px;
+  line-height:1.45;color:var(--t2)}
+.rec-dll-nm b{font-weight:400;min-width:0;overflow-wrap:anywhere}
+.rec-dll-nm .sup-sq{flex:none;width:19px;height:19px;margin-right:0;font-size:7px}
 .rec-dll-lab{display:inline-flex;align-items:center;font-family:var(--mono);
   font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
   color:var(--t3)}
 .rec-dll-lab .pgd-lab-tie{width:28px;height:14px}
+/* Nothing in this table is cut off. A clipped task name hides the words
+   that say which of two similar tasks this is, and a clipped contractor
+   hides which company — both sit at the end of the string. They wrap. */
+.rec-dl-nm,.rec-dl-nm i,.rec-dl-nm b,.rec-dl-nm .rec-dl-go,
+.rec-dl-gc{white-space:normal;overflow:visible;
+  text-overflow:clip;overflow-wrap:anywhere}
+/* The name is a button; it has to be able to take more than one line. */
+.rec-dl-nm .rec-dl-go{display:inline;text-align:left}
+.rec-dl-nm{line-height:1.4}
+.rec-dl{align-items:start}
+.rec-dl-st,.rec-dl-og,.rec-dl-q,.rec-dl-amt,.rec-dl-ln{padding-top:1px}
 /* The line's three figures, on the task's own columns: what it was,
    what moved it, what it is now. Quieter than the task row above them —
    they add up to it, they do not compete with it. */
 .rec-dll-og,.rec-dll-q,.rec-dll-amt{grid-row:1;text-align:right;font-family:var(--body);
-  font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0;
-  overflow:hidden;text-overflow:ellipsis}
+  font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
 .rec-dll-og{grid-column:-4;color:var(--t3)}
 .rec-dll-q{grid-column:-3;color:var(--t2)}
 .rec-dll-q.is-neg{color:var(--error)}
@@ -8957,7 +9391,10 @@ input[type="range"],progress{accent-color:var(--ink)}
   font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-dl-sep{flex:none;margin:0 6px;color:var(--t3)}
-.rec-dl-go b{display:block;min-width:0;white-space:nowrap;overflow:hidden;
+/* Wraps. Clipped, the end of a task name is exactly the part that says
+   which of two similar tasks this one is. */
+.rec-dl-go b{display:block;min-width:0;white-space:normal;overflow:visible;
+  overflow-wrap:anywhere;
   text-overflow:ellipsis}
 .rec-dl-nm b{font-family:var(--body);font-size:12.5px;font-weight:700;
   color:var(--ink)}
@@ -9463,7 +9900,7 @@ input[type="range"],progress{accent-color:var(--ink)}
      what is left, what moved sits beside it, and where it landed holds
      the right edge. */
   .rec-dl{grid-template-columns:minmax(0,1fr) auto 104px;gap:2px 12px;padding:10px 14px}
-  .rec-dl-nm{grid-column:1;grid-row:1}
+  .rec-dl-nm{grid-column:2;grid-row:1}
   /* Original goes: with no room for three figures, the pair worth
      keeping is what moved and where it landed. The line count goes with
      it — the lines themselves are right underneath. */
@@ -9519,83 +9956,111 @@ input[type="range"],progress{accent-color:var(--ink)}
    sits over Job total here because they are the same kind of fact
    about the document, and because a cell that lines up with the one
    below it is not floating. */
+/* The document row matches the rows it opens onto. It used to card:
+   every cell under its own label, three lines of air, and a shape that
+   had nothing to do with the task rows directly beneath it — so the
+   same three figures were set two different ways a centimetre apart.
+   Now it is the detail's layout one level up: what the document IS on
+   the first line with its state ranged right, what it COSTS on the
+   second in the same three columns the tasks use. */
 @container rec (max-width:620px){
-  .rec-table.is-reg .rec-row{grid-template-columns:22px repeat(3,minmax(0,1fr));
-    gap:11px 12px;padding:13px 14px;align-items:start}
-  .rec-table.is-reg .rec-row > span[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-po[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-st[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-ch[data-lbl],
-  .rec-table.is-reg .rec-row > span.rec-c-amt[data-lbl]{display:flex;
-    flex-direction:column;align-items:flex-start;justify-content:flex-start;
-    text-align:left;gap:3px;min-width:0}
-  /* The label goes back on. At this width it is the only thing saying
-     which figure is which — there is no header band and no column to
-     read it off. */
+  /* The same five tracks the detail uses, so the figures sit in the
+     same columns here as they do in the rows below — fractions, not
+     content widths, or each grid would size its own money columns and
+     the two would never meet. */
+  .rec-table.is-reg .rec-row{grid-template-columns:var(--rec-narrow-cols);
+    gap:3px 10px;padding:12px 14px;align-items:start}
+  /* The labels stay. This row sits ABOVE the detail's header band, so
+     nothing names its columns — taking them off left three bare figures
+     under a date. They move to the top of each cell, where the detail's
+     header sits relative to its own. */
+  .rec-table.is-reg .rec-row > span.rec-c-og,
+  .rec-table.is-reg .rec-row > span.rec-c-ch,
+  .rec-table.is-reg .rec-row > span.rec-c-amt{display:flex;flex-direction:column;
+    align-items:flex-end;gap:2px;min-width:0}
   .rec-table.is-reg .rec-row > span[data-lbl]::before{display:block;flex:none;
-    width:100%;margin-bottom:0}
-  /* `> span` and not the bare class: the full-width layout pins every
-     cell to row 1 with `.rec-table.is-reg .rec-row > span`, and three
-     classes plus a type beats three classes — which is why the columns
-     moved here and the rows did not, and every cell landed back on
-     line one on top of its neighbour. */
-  .rec-table.is-reg .rec-row > span.rec-c-car{grid-column:1;grid-row:1;margin-top:2px}
-  /* Two lines while the three tracks are wide enough to carry the
-     document's name: what it is, what it bought and where it stands on
-     the first, the three figures on the second. The orders belong on
-     the top line with the other two facts ABOUT the document — on a
-     line of their own they were a third of a row carrying one short
-     link. */
+    text-align:right;margin:0}
+  .rec-table.is-reg .rec-row > span.rec-c-doc::before,
+  .rec-table.is-reg .rec-row > span.rec-c-st::before{display:none}
+  .rec-table.is-reg .rec-row > span.rec-c-po{display:none}
+  /* An earlier slim block hides these two to fit the row on one line.
+     They are on their own line here, so they come back. The [data-lbl]
+     is not decoration: that block hides them through the attribute, and
+     without it this rule is a class short and loses the tie. */
+  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl],
+  .rec-table.is-reg .rec-row > span.rec-c-ch[data-lbl]{display:flex}
   .rec-table.is-reg .rec-row > span.rec-c-doc{grid-column:2;grid-row:1}
-  .rec-table.is-reg .rec-row > span.rec-c-po{grid-column:3;grid-row:1}
-  /* Ranged to the start of its track, not to the end of the row: the
-     pill lines up with the job total under it, which is the point of
-     putting them in the same column. */
-  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:4;grid-row:1;justify-self:start}
-  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:2;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:3;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:4;grid-row:2}
-  /* Carded, the three figures read left with their labels. Ranged right
-     — which is how they read in the table, where they are compared down
-     a column — each label sat on one edge of its cell and its figure on
-     the other. */
-  .rec-table.is-reg .rec-row > span.rec-c-og::before,
-  .rec-table.is-reg .rec-row > span.rec-c-ch::before,
-  .rec-table.is-reg .rec-row > span.rec-c-amt::before{text-align:left}
-  /* A label over nothing is worse than no label: a draft has no orders
-     yet, and an empty cell under a heading reads as a heading for air. */
+  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:3 / -1;grid-row:1;
+    justify-self:end;align-self:start}
+  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:3;grid-row:2;text-align:right}
+  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:4;grid-row:2;text-align:right}
+  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:5;grid-row:2;text-align:right}
+}
+@container rec (max-width:620px){
+  /* What survives of the old card block. Everything that placed the
+     document row's cells has gone: it was the same selectors at the same
+     specificity as the block above, declared later, so it quietly won
+     every tie and the new layout never took. The caret placement and the
+     empty-label guard are the only rules here that were not replaced. */
+  .rec-table.is-reg .rec-row > span.rec-c-car{grid-column:1;grid-row:1;margin-top:2px}
   .rec-table.is-reg .rec-row > span[data-lbl]:empty::before{display:none}
+  .rec-table.is-reg .rec-c-car{margin-top:0}
 
-  /* The detail stacks the same way, and for the same reason. Its header
-     band goes, because the labels move onto the cells themselves —
-     three figures to a line, which keeps Original, Adjustment and
-     Revised readable against each other rather than down a column. */
-  .rec-dt-sum{display:none}
-  .rec-dl,.rec-dll{grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:10px 14px;padding:12px 14px;align-items:start}
-  /* The heading is never struck. Original is a struck column — its
-     figures are what no longer applies — and the rule reached the
-     label inside the cell as well, so "ORIGINAL" had a line through
-     it in every stacked row. */
-  .rec-dl > [data-dlbl]::before,.rec-dll > [data-dlbl]::before{
-    content:attr(data-dlbl);display:block;font-family:var(--mono);font-size:8px;
-    font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);
-    line-height:1.2;margin-bottom:3px;text-decoration:none}
-  .rec-dl-gc,.rec-dl-st,.rec-dl-og,.rec-dl-q,.rec-dl-amt,
-  .rec-dll-og,.rec-dll-q,.rec-dll-amt{display:block}
-  .rec-dl-nm{grid-column:1 / -1;grid-row:1}
-  .rec-dl-gc{grid-column:1 / span 2;grid-row:2}
-  .rec-dl-st{grid-column:3;grid-row:2}
-  /* Carded, these read left with their labels, the same as the row
-     above them. */
-  .rec-dl-og{grid-column:1;grid-row:3;text-align:left}
-  .rec-dl-q{grid-column:2;grid-row:3;text-align:left}
-  .rec-dl-amt{grid-column:3;grid-row:3;text-align:left}
-  .rec-dll-nm{grid-column:1 / -1;grid-row:1;padding-left:10px}
-  .rec-dll-og{grid-column:1;grid-row:2;text-align:left}
-  .rec-dll-q{grid-column:2;grid-row:2;text-align:left}
-  .rec-dll-amt{grid-column:3;grid-row:2;text-align:left}
+  /* The detail does NOT card either. Its three figures are a column of
+     money that only means anything read down — Original against
+     Adjustment against Revised — so they keep their columns and keep
+     ranging right, and the text beside them wraps instead. What gives
+     way is the contractor, which drops under the name it belongs to,
+     and the labels, which go back to a single header. Every cell sits
+     one track right of the ledger's, clearing the caret column, so the
+     detail reads as indented under the document it belongs to and its
+     figures still land on the ledger's edges. */
+  .rec-dt-sum{display:grid;grid-template-columns:var(--rec-narrow-cols);
+    gap:10px;padding:8px 14px}
+  .rec-dt-sum-nm{grid-column:2}
+  .rec-dt-sum-gc,.rec-dt-sum-st,.rec-dt-sum-ln{display:none}
+  .rec-dt-sum-og{grid-column:3;text-align:right}
+  .rec-dt-sum-ch{grid-column:4;text-align:right}
+  .rec-dt-sum-now{grid-column:5;text-align:right}
+  .rec-dl,.rec-dll{grid-template-columns:var(--rec-narrow-cols);
+    gap:3px 10px;padding:11px 14px;align-items:start}
+  /* An earlier block drops these to fit two money columns into a
+     phone-width pane. Three fit once the contractor stops asking for a
+     column of its own, so they come back. */
+  .rec-dl-og,.rec-dll-og,.rec-dt-sum-og,.rec-dl-gc{display:block}
+  .rec-dl-st{display:flex}
+  .rec-dl-nm{grid-column:2;grid-row:1}
+  .rec-dl-gc{grid-column:2;grid-row:2;font-size:11.5px}
+  /* Two lines, each a pair: what the task IS on the first — its name
+     and its state — and what it COSTS on the second, with the
+     contractor beside the figures. */
+  .rec-dl-st{grid-column:3 / -1;grid-row:1;justify-self:end}
+  .rec-dl-og{grid-column:3;grid-row:2;text-align:right}
+  .rec-dl-q{grid-column:4;grid-row:2;text-align:right}
+  .rec-dl-amt{grid-column:5;grid-row:2;text-align:right}
+  .rec-dll-nm{grid-column:2;grid-row:1;padding-left:0}
+  .rec-dll-og{grid-column:3;grid-row:1;text-align:right}
+  .rec-dll-q{grid-column:4;grid-row:1;text-align:right}
+  .rec-dll-amt{grid-column:5;grid-row:1;text-align:right}
+}
+/* One name column that gives way, three money columns that do not — as
+   fractions, so the ledger row and the detail under it land on the same
+   edges. The leading track is the caret's; the detail has no caret, and
+   reserving the width indents its rows under the document they belong
+   to, which is what they are. */
+.rec-table.is-reg,
+.rec-detail{--rec-narrow-cols:22px minmax(0,2.2fr) repeat(3, minmax(0,1fr))}
+/* Original drops first, and drops from the ledger and the detail at the
+   same width — hidden in one and not the other, the two tables stop
+   agreeing about what their columns are. Three money columns plus a
+   task name do not fit a 540px pane without the name going to one word
+   a line, and the pair worth keeping is what moved and where it landed. */
+@container rec (max-width:540px){
+  .rec-dl,.rec-dll,.rec-dt-sum{gap:3px 7px;padding-left:12px;padding-right:12px}
+  .rec-table.is-reg,
+  .rec-detail{--rec-narrow-cols:22px minmax(0,2.4fr) 0px repeat(2, minmax(0,1fr))}
+  .rec-dl-og,.rec-dll-og,.rec-dt-sum-og{display:none}
+  .rec-table.is-reg .rec-row > span.rec-c-og[data-lbl]{display:none}
 }
 
 /* The three facts about the document hold one line as far down as a
@@ -9606,11 +10071,11 @@ input[type="range"],progress{accent-color:var(--ink)}
    a line of its own. */
 @container rec (max-width:400px){
   .rec-table.is-reg .rec-row > span.rec-c-doc{grid-column:2 / -1;grid-row:1}
-  .rec-table.is-reg .rec-row > span.rec-c-po{grid-column:2;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:4;grid-row:2}
-  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:2;grid-row:3}
-  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:3;grid-row:3}
-  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:4;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-st{grid-column:2 / -1;grid-row:2;
+    justify-self:start}
+  .rec-table.is-reg .rec-row > span.rec-c-og{grid-column:3;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-ch{grid-column:4;grid-row:3}
+  .rec-table.is-reg .rec-row > span.rec-c-amt{grid-column:5;grid-row:3}
 }
 
 /* ── Record tab : index ──────────────────────────────────────────────
@@ -9946,13 +10411,16 @@ input[type="range"],progress{accent-color:var(--ink)}
    printed with the page. One stamp across the masthead, where the reader
    is already looking to find out what they are holding. */
 .copy-doc-wrap{position:relative}
-/* Multiplied, not laid over: the stamp darkens what it crosses instead
-   of covering it, so an address or a figure under it stays black and
-   readable — which is the difference between a watermark and a sticker.
-   The tan is the page's own, carried at part strength. */
+/* Laid over the page, not multiplied under it. Multiply let any dark
+   ink win wherever the two crossed, so the stamp disappeared behind
+   every line of text it touched and read as something printed on the
+   sheet before the words went on. A watermark is the last thing on the
+   paper: it passes over the text, tinting it, and the text still reads
+   through because the stamp is translucent — that, not blend mode, is
+   what keeps it a watermark rather than a sticker. */
 .doc-wm{position:absolute;top:132px;left:50%;transform:translateX(-50%);
-  width:816px;max-width:calc(100% - 48px);z-index:2;line-height:0;
-  mix-blend-mode:multiply;pointer-events:none;user-select:none}
+  width:816px;max-width:calc(100% - 48px);z-index:9;line-height:0;
+  pointer-events:none;user-select:none}
 /* Drawn as SVG so the stamp scales with the sheet: in a split pane the
    paper shrinks and the mark shrinks with it, instead of running off the
    edge at a fixed size. */
@@ -9962,19 +10430,19 @@ input[type="range"],progress{accent-color:var(--ink)}
    palette, and against the tan bands it read as a smudge rather than as
    something printed on the sheet. */
 .doc-wm text{font-family:var(--mono);font-weight:700;font-size:72px;letter-spacing:11px;
-  fill:rgba(203,191,171,.62)}
+  fill:rgba(203,191,171,.72)}
 /* DRAFT is the one mark that is asking for something, so it carries the
    colour its ground does — and so does EXPIRED, which says the same about
    a copy: this one is not good as it stands. */
-.hist-doc-wrap.is-draft .doc-wm text{fill:rgba(192,68,58,.17)}
-.copy-doc-wrap.is-ink.is-marked .doc-wm text{fill:rgba(192,68,58,.19)}
+.hist-doc-wrap.is-draft .doc-wm text{fill:rgba(192,68,58,.22)}
+.copy-doc-wrap.is-ink.is-marked .doc-wm text{fill:rgba(192,68,58,.24)}
 /* A cancelled order's paper is greyed, so its stamp is grey with it. The
    page's tan read as a second colour laid over a surface that had
    already gone neutral. */
 .copy-doc-wrap.po-doc-wrap.is-cancel .doc-wm text{fill:rgba(140,138,132,.5)}
 /* Blend modes are not dependable on paper, so print gets a flat tint
    light enough to read straight through. */
-@media print{.doc-wm{mix-blend-mode:normal}.doc-wm text{fill:rgba(203,191,171,.5)}}
+@media print{.doc-wm text{fill:rgba(203,191,171,.55)}}
 /* ── Audience doc : full-size overlay ────────────────────────────────
    A shareable copy is not the job's own paperwork — it is something cut
    off the job and handed to a contractor, a resident, an investor. Shown
@@ -10268,7 +10736,7 @@ input[type="range"],progress{accent-color:var(--ink)}
 .cmp-side .cf-opt.is-empty .n{color:rgba(255,255,255,.35)}
 .cmp-side .cf-box{background-color:transparent;border-color:rgba(255,255,255,.42)}
 .cmp-side .cf-opt.on .cf-box{background-color:#fff;border-color:#fff;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E")}
 .cmp-side .cf-dd-rule{background:rgba(255,255,255,.16)}
 .cmp-side .cf-dd-empty{color:rgba(255,255,255,.5)}
 /* Only the neutral marks are relit for the ink ground — they are drawn
@@ -10284,7 +10752,7 @@ input[type="range"],progress{accent-color:var(--ink)}
 .cmp-side .cf-chk > input{background-color:transparent;border-color:rgba(255,255,255,.42)}
 .cmp-side .cf-chk > input:checked{background-color:#fff;border-color:#fff}
 /* The tick inverts with the box. */
-.cmp-side .cf-chk > input:checked::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/11px}
+.cmp-side .cf-chk > input:checked::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='%231A1A1A' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/11px}
 .cmp-side .cf-chk.is-off{opacity:.38}
 /* Primary inverts too: on ink the filled button is the white one. */
 .cmp-side .cmp-foot{border-top-color:rgba(255,255,255,.16)}
@@ -10375,7 +10843,7 @@ input[type="range"],progress{accent-color:var(--ink)}
 .cf-box{flex:none;width:18px;height:18px;box-sizing:border-box;
   border:1.5px solid var(--stroke);background-color:var(--white)}
 .cf-opt.on .cf-box{background-color:var(--ink);border-color:var(--ink);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:center;background-size:11px}
 /* Which stage the states below belong to. */
 .cf-dd-grp{padding:12px 16px 5px;font-family:var(--mono);font-size:8.5px;font-weight:700;
@@ -10403,7 +10871,7 @@ input[type="range"],progress{accent-color:var(--ink)}
 .cf-chk > input{margin-top:2px}
 .cf-dd-item input:checked,.cf-chk > input:checked{background:var(--ink);border-color:var(--ink)}
 .cf-dd-item input:checked::after,.cf-chk > input:checked::after{content:'';display:block;
-  width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/11px}
+  width:100%;height:100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/11px}
 /* No eyebrow over this title — the title says it. */
 .copy-modal .se-modal-cap:empty{display:none}
 .copy-filter-chk{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-size:13px;color:var(--ink);cursor:pointer;user-select:none;padding:3px 4px}
@@ -10418,7 +10886,7 @@ input[type="range"],progress{accent-color:var(--ink)}
 .copy-filter-chk:active .box-halo{background:rgba(26,26,26,.16)}
 .copy-filter-chk input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid var(--stroke);background:var(--white);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:0;transition:background .12s,border-color .12s}
 .copy-filter-chk input:checked{background:var(--ink);border-color:var(--ink)}
-.copy-filter-chk input:checked::after{content:'';display:block;width:10px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+.copy-filter-chk input:checked::after{content:'';display:block;width:10px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/contain}
 .copy-filter-chk input:disabled{cursor:not-allowed;border-color:rgba(221,214,200,.55)}
 .copy-filter-chk input:disabled:checked{background:rgba(26,26,26,.35);border-color:rgba(26,26,26,.35)}
 .copy-filter-chk-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
@@ -12037,6 +12505,10 @@ body.art-has-sel .art-table-v2 tbody.art-tb:not(.is-sel):hover{opacity:1}
 .art-state{display:inline-flex;align-items:center;font-family:var(--mono);font-size:8.5px;
   font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;
   border:1px solid currentColor;margin-bottom:6px}
+/* The stamp on the document itself is the biggest Approved on the page
+   and was the one still reading as ink. Approved is the one green in the
+   product — the chip in the register, the pill on a group, and this. */
+.art-state.is-approved{color:var(--success,#2E9048)}
 
 /* ── The photo rail ──────────────────────────────────────────────── */
 .art-doc-main{min-width:0}
@@ -12958,7 +13430,13 @@ body.scope-nav .sb-hdr.is-selscope .sb-hdr-title{color:var(--ink)}
 .sec-taskdesc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 /* Inline with the last line of the copy, not on its own row — a link that
    continues the sentence reads as part of it. */
-.sec-desc-more{display:inline;margin-left:5px;padding:0;border:0;background:none;font:inherit;color:var(--ink);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* Reads as a control, not as the last two words of the sentence it
+   follows: the app's small-label voice, which is where every other
+   "do this" word in a row already lives. */
+.sec-desc-more{display:inline;margin-left:7px;padding:0;border:0;background:none;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
 .sec-desc-more:hover{background:var(--accent)}
 .sec-taskdesc-hd .sec-taskcard-lbl{cursor:pointer}
 .sec-taskdesc-hd:hover .sec-taskcard-lbl{color:var(--t2)}
@@ -14076,6 +14554,12 @@ body.scope-nav .sb-hdr.is-selscope .sb-hdr-title{color:var(--ink)}
   background-size:24px 24px;}
 .fp-room{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .fp-svg{width:100%;height:100%;overflow:visible}
+/* What the Models drawer turns off. Each one is a real part of the
+   drawing, so hiding it is a CSS switch rather than a re-render. */
+body.fp-no-builtins .fp-builtin{display:none}
+body.fp-no-furniture .fp-item{display:none}
+body.fp-no-sizes .fp-dims{display:none}
+body.fp-no-names .fp-item .fp-item-label{display:none}
 .fp-svgtag{font-family:var(--mono);font-size:10px;font-weight:700;fill:var(--ink)}
 .fp-panel{position:relative;width:340px;flex-shrink:0;background:var(--white);border-left:1px solid var(--stroke);overflow-y:auto;transition:width .18s ease,transform .18s ease}
 /* The same divider the scope rail uses, mirrored: the grip sits on the
@@ -14922,21 +15406,29 @@ body.media-big .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fi
 /* Hung from the tab it belongs to, left-aligned under its name. Wider than
    the plain menu because the groups inside are segmented bars that have to
    hold three words side by side without clipping. */
-.view-menu.is-tabmenu{top:calc(100% - 7px);left:0;right:auto;min-width:238px;padding-bottom:9px}
-/* One bar per group: square, hairline-divided, the chosen segment filled.
-   Ink means chosen here exactly as it does on the tab's own split glyph —
-   the accent stays on hover, where it means "the one under your cursor". */
-/* No rule between groups. The bars are inset and the labels are not, so a
-   full-bleed hairline cut across both and made the menu read as a stack of
-   panels; a bar is already a closed shape and whitespace is enough to say
-   where one group ends. */
-.view-menu.is-tabmenu .view-menu-k{border-top:0;margin-top:0;padding:15px 12px 5px}
-.view-menu.is-tabmenu .view-menu-k:first-child{padding-top:10px}
-.view-seg{display:flex;margin:0 12px;border:1px solid var(--stroke)}
-.view-seg-b{flex:1 1 0;min-width:0;padding:8px 5px;background:var(--white);border:0;
-  border-right:1px solid var(--stroke);cursor:pointer;font-family:var(--mono);font-size:9px;
-  font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+/* A settings drawer, so it is built as a settings list: the name of the
+   setting on the left, its control on the right, one line each. Stacked —
+   label above a full-width bar — each setting took three lines of height
+   and the panel became a page you scrolled. Side by side, five settings
+   read in one glance and the whole thing is half as tall. */
+.view-menu.is-tabmenu{top:calc(100% - 7px);left:0;right:auto;
+  min-width:0;width:max-content;max-width:min(340px,calc(100vw - 24px));padding:4px 0}
+.view-grp{display:flex;align-items:center;justify-content:space-between;
+  gap:24px;padding:8px 14px}
+/* A hairline between settings, not around each one: the rows are full
+   bleed now, so the rule can be too. */
+.view-grp + .view-grp{border-top:1px solid var(--sunken)}
+.view-menu.is-tabmenu .view-menu-k{flex:none;border-top:0;margin-top:0;padding:0;
+  font-size:8.5px;color:var(--t3)}
+/* One bar per group: square, hairline-divided, the chosen segment filled
+   in ink. A segmented bar is a switch that shows its own position, so the
+   chosen half is the solid one; the accent stays on hover, where it means
+   "the one under your cursor". */
+.view-seg{flex:none;display:flex;margin:0;border:1px solid var(--stroke)}
+.view-seg-b{flex:0 0 auto;min-width:0;padding:4px 9px;background:var(--white);border:0;
+  border-right:1px solid var(--stroke);cursor:pointer;font-family:var(--mono);font-size:8.5px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45;
   transition:background .1s,color .1s}
 .view-seg-b:last-child{border-right:0}
 .view-seg-b:hover{background:var(--accent)}
@@ -14946,7 +15438,7 @@ body.media-big .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fi
    and the words only restate them. The name is still on the hover card and
    on the button for a screen reader. */
 /* Black when on, never green — the same box the rest of the app uses. */
-.view-menu-it.is-chk{padding:9px 12px}
+.view-menu-it.is-chk{padding:6px 12px}
 .view-chk{flex:none;display:inline-flex;align-items:center;justify-content:center;
   width:14px;height:14px;background:var(--white);border:1px solid var(--midtone);
   transition:background .1s,border-color .1s}
@@ -14955,13 +15447,13 @@ body.media-big .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fi
 .view-menu-it.is-chk:hover .view-chk{border-color:var(--ink)}
 .view-menu-it.is-chk.is-on .view-chk{background:var(--ink);border-color:var(--ink)}
 .view-menu-it.is-chk.is-on .view-chk svg{opacity:1}
-.view-seg-b.is-ico{display:flex;align-items:center;justify-content:center;padding:7px 5px}
+.view-seg-b.is-ico{display:flex;align-items:center;justify-content:center;padding:4px 8px}
 /* Icon and word together — the mark carries the shape, the word names it. */
-.view-seg-b.has-ico{display:flex;align-items:center;justify-content:center;gap:7px}
-.view-seg-b.has-ico svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;
+.view-seg-b.has-ico{display:flex;align-items:center;justify-content:center;gap:6px}
+.view-seg-b.has-ico svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;
   stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .view-seg-b.has-ico span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.view-seg-b.is-ico svg{width:20px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3}
+.view-seg-b.is-ico svg{width:17px;height:12px;fill:none;stroke:currentColor;stroke-width:1.3}
 .view-menu-sep{margin:5px 0;border-top:1px solid var(--stroke)}
 .view-menu{position:absolute;top:30px;right:0;z-index:300;min-width:186px;padding:5px 0;
   background:var(--white);border:1px solid var(--ink);display:flex;flex-direction:column}
@@ -15131,6 +15623,18 @@ body.media-big .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fi
 .pm-panel.is-inline .pm-band-d{color:var(--ink)}
 .pm-panel.is-inline .pm-band-n{color:var(--t3)}
 .pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px 12px}
+/* The board. Same tiles, tighter gutters and no section chrome, so the
+   pictures sit against each other the way they would on a wall. */
+.mb-wrap{padding:16px 18px 28px}
+.pm-grid.is-mb{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+body.media-md .pm-grid.is-mb{grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+body.media-big .pm-grid.is-mb{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+.pm-tile.is-mb .pm-tile-open{cursor:zoom-in}
+/* No tick boxes and no captions on the board. Nothing here is being
+   filed, and a caption under every tile put a band of text between the
+   rows — the pictures stop touching and it reads as cards again. */
+.pm-grid.is-mb .pm-check{display:none}
+.pm-grid.is-mb .pgd-photo-cap{display:none}
 /* One tile size throughout. Group and task photos were sized differently to
    signal the level, but the section headings already do that, and two sizes
    made a scroll through the gallery read as inconsistent rather than
@@ -17949,7 +18453,10 @@ const TASKS = [
         {id:genOptId(), name:'Powerwash Flatwork',
          description:'POWERWASH FLATWORK',
          qty:'4', qtyUnit:'ea', rate:'$150', cost:'$600',
-         products:[{product:'Karcher K5 Premium', pcost:'$180'}]},
+         /* Its own machine. Both options named the same unit, so a task
+            with both added printed one product twice — two identical
+            rows that read as a duplicate rather than as two jobs. */
+         products:[{product:'Karcher 15 in. Surface Cleaner Attachment', pcost:'$180'}]},
         {id:genOptId(), name:'Powerwash House',
          description:'POWERWASH HOUSE (SIDING, TRIM, PORCHES, DECK, WINDOWS, DOORS, MAILBOX, GARAGE FLOOR, BACKSIDE OF GARAGE DOOR)',
          qty:'1', qtyUnit:'ea', rate:'$200', cost:'$200',
@@ -18093,6 +18600,19 @@ const TASKS = [
    picked in the shell's version dropdown (v1 / v2 / v3). */
 let __KAI_SCOPE_TOTAL_OVERRIDE = null;
 let __KAI_VIEWING_ARCHIVED = false;
+/* A tab in the dark bar was built here, so its handler belongs here. The
+   shell sends back the onclick it was given rather than a command of its
+   own — one list of tabs, one set of behaviours, no second vocabulary to
+   keep in step. */
+window.addEventListener('message', e => {
+  if(!e || !e.data || e.data.type !== 'kai-tab-run') return;
+  const code = String(e.data.code || '');
+  if(!code) return;
+  /* Direct eval, not (0,eval): it has to resolve against the scope this
+     file's functions live in, which an indirect call would skip. */
+  try { eval(code); }
+  catch(err){ console.error('kai-tab-run', code, err); }
+});
 window.addEventListener('message', e => {
   if(e && e.data && e.data.type === 'kai:scope-total'){
     __KAI_SCOPE_TOTAL_OVERRIDE = e.data.total || null;
@@ -18448,6 +18968,144 @@ let selGroupKey = null;
 let scopeView = false;
 let collapsedGrps = null;
 let groupLabels = {};           // { groupKey: user-typed label string }, e.g. "Kitchen (including Pantry)"
+/* What a group IS, in a sentence — distinct from its notes, which are
+   what people have said about it. */
+let groupDescs = {
+  'Kitchen':     'Cooking and food prep area, including the pantry',
+  'Bathroom':    'Full hall bath \u2014 tub, vanity and water closet',
+  'Living Room': 'Main living space off the entry',
+  'Bedroom':     'Primary bedroom and closet',
+  'Exterior':    'Siding, trim, porch and flatwork around the house',
+};
+let grpDescOpen = false;
+function grpDescToggle(){
+  grpDescOpen = !grpDescOpen;
+  if(typeof renderWork === 'function') renderWork();
+}
+/* A group's number. Eight hex characters, the same shape a task code
+   carries, derived from the group's name so it is stable across renders
+   and across sessions without a table to keep in step. FNV-1a, salted
+   again on the rare collision with a run this house does not print. */
+function kaiId(seed){
+  let str = String(seed == null ? '' : seed), out = '';
+  for(let salt = 0; salt < 64; salt++){
+    let h = 0x811c9dc5;
+    const src = salt ? (str + '#' + salt) : str;
+    for(let i = 0; i < src.length; i++){
+      h ^= src.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    out = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    if(out.indexOf('666') === -1) return out;
+  }
+  return out;
+}
+function groupCodeFor(room){ return kaiId('group:' + String(room || '')); }
+function scopeCodeFor(){
+  return kaiId('scope:' + ((typeof PROJECT !== 'undefined' && PROJECT.name) || 'Scope'));
+}
+/* A group is Draft until the scope it belongs to is settled, then it is
+   In progress until every task under it is complete — her rule: approved
+   only when all the tasks are. One function, so the scope module and the
+   group module cannot answer this differently. */
+function rollupStatus(items){
+  const list = items || [];
+  const settled = (typeof PROJ_MODE !== 'undefined')
+    && (PROJ_MODE === 'work' || PROJ_MODE === 'closeout' || PROJ_MODE === 'closeout-approved');
+  if(!settled || !list.length) return {key:'draft', label:'Draft', cls:'gs-draft'};
+  const done = list.every(t => (typeof taskCurrentStatusKey === 'function')
+    && taskCurrentStatusKey(t) === 'complete');
+  return done
+    ? {key:'approved',   label:'Approved',    cls:'gs-approved'}
+    : {key:'inprogress', label:'In progress', cls:'gs-inprogress'};
+}
+/* The mark that rides in a status pill. */
+function gsDiamond(){
+  return `<svg class="gs-dia" viewBox="0 0 10 10" aria-hidden="true"
+    ><path d="M5 .7 9.3 5 5 9.3.7 5z"/></svg>`;
+}
+function gsPillHtml(st){
+  return `<span class="grp-pill grp-pill-st ${st.cls}">${gsDiamond()}${esc(st.label)}</span>`;
+}
+/* Not every measured space is part of the house. A garage, and anything
+   else outside the conditioned envelope, is measured and priced like any
+   other group but is not counted in a home's square footage — so it
+   cannot sit on either side of a figure whose denominator is the
+   property's own area. It keeps its plan and its own sqft; it just
+   stays out of this ratio. */
+const AREA_EXCLUDED = ['Garage', 'Exterior'];
+function countsTowardHomeArea(room){
+  return AREA_EXCLUDED.indexOf(String(room)) === -1;
+}
+/* Every measured room in the job, added up — and said against the
+   property's own area, because on its own the sum reads as the size of
+   the house when it is really the size of what has been walked. Shown
+   as coverage, the shortfall is the point: 1,442 of 2,140 says a room
+   is missing without a sentence explaining that it might be. */
+function scopeAreaStr(){
+  if(typeof ROOMS === 'undefined' || typeof roomMeasured !== 'function') return '';
+  let total = 0;
+  const counted = ROOMS.filter(countsTowardHomeArea);
+  counted.forEach(r => {
+    if(!roomMeasured(r)) return;
+    const m = (typeof roomMeas === 'function') ? roomMeas(r) : null;
+    if(m && m.area) total += m.area;
+  });
+  if(!total) return '';
+  const got = Math.round(total).toLocaleString();
+  const all = (typeof PROPERTY !== 'undefined' && PROPERTY.sqft) ? String(PROPERTY.sqft) : '';
+  /* Only while something is still unwalked. Once it all is, the pair
+     would be the same number twice. */
+  const short = counted.some(r => !roomMeasured(r));
+  return (all && short) ? got + ' / ' + all + ' sqft' : got + ' sqft';
+}
+/* The figure is a way to the thing that produced it. A measurement you
+   cannot open is a number you have to take on trust; one click away is
+   the plan it was taken off, where you can see the room and check it.
+   The scope's figure goes to the room list, which is the same answer at
+   the scale the scope asks it. */
+function _factAreaHtml(str, tip, go){
+  /* The app's own tooltip, not the browser's: data-tiptxt goes through
+     the same delegated card every other explained thing in this table
+     uses, so it is the same dark card after the same delay rather than
+     a grey OS bubble half a second later. */
+  const attrs = (tip ? ` data-tiptxt="${esc(tip)}"` : '')
+    + (go ? ` onclick="${go}"` : '');
+  return `<${go ? 'button type="button"' : 'span'} class="grp-area${
+    tip ? ' has-tip' : ''}${go ? ' is-link' : ''}"${attrs}
+    ><b>${esc(str.replace(' sqft',''))}</b> sqft</${go ? 'button' : 'span'}>`;
+}
+/* The room's own plan, beside what you were reading. */
+function areaGoGroup(room){
+  if(typeof selectGroup === 'function') selectGroup(room);
+  if(typeof setModelView === 'function') setModelView('2d');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
+}
+/* Every room's measurements at once — the list, not one plan. */
+function areaGoScope(){
+  if(typeof selectGroup === 'function') selectGroup(null);
+  if(typeof setModelView === 'function') setModelView('list');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
+}
+/* Said in words once, on hover: a slash between two figures is a shape
+   people read as a fraction without being sure of what over what. */
+function scopeAreaTip(){
+  if(typeof ROOMS === 'undefined' || typeof roomMeasured !== 'function') return '';
+  const counted = ROOMS.filter(countsTowardHomeArea);
+  const un = counted.filter(r => !roomMeasured(r));
+  const n = counted.length - un.length;
+  const all = (typeof PROPERTY !== 'undefined' && PROPERTY.sqft) ? String(PROPERTY.sqft) : '';
+  let t = `Measured floor area across ${n} of ${counted.length} group${
+    counted.length === 1 ? '' : 's'}`;
+  if(all) t += `, against ${all} sqft on the property record`;
+  return t + '.';
+}
 let editingGroupLabelFor = null; // group key currently showing the inline label input
 // Group-row tools (duplicate icon) are hidden by default and revealed via
 // the Settings icon next to the Group/Contractor toggle.
@@ -18969,8 +19627,9 @@ function _afOptLabel(k){
 function refreshAttnNote(){
   if(typeof document === 'undefined') return;
   document.querySelectorAll('.af-attn').forEach(el => el.remove());   // the old sibling note
-  const slot = document.getElementById('afAttn');
-  if(slot) slot.innerHTML = _attnMarkHtml();
+  /* No slot any more — the badge came off the Filters button. The call
+     stays because it still clears the old sibling note and the button's
+     attention state below. */
   /* The filter button no longer changes for attention. Its fill means "a
      filter is applied" and nothing else — mixing the two put two unrelated
      states on one surface, and someone seeing it lit couldn't tell which. */
@@ -19509,13 +20168,12 @@ function renderStateBar(){
            more than a badge reading "1" ever did. -->
       <span class="af-btn-lbl" id="afLabel">Filters</span>
       <svg class="af-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>
-      <!-- Attention badge on the button's corner. Loose in the bar it read
-           as an unrelated thing; the corner is a position people already
-           parse as "this control has something waiting". It can share the
-           button without the ambiguity we had before: the fill means a
-           filter is applied, the badge means the scope holds something
-           flagged — two surfaces, two meanings. -->
-      <span class="af-attn-badge" id="afAttn"></span>
+      <!-- The attention badge is gone. A red dot on the corner of Filters
+           said the scope holds something flagged, which is not a fact
+           about this control: the button filters, and whether anything
+           needs attention is answered by the rows themselves and by the
+           flag filter inside the menu. Two meanings on one surface, and
+           the one the dot carried was the one it could not explain. -->
     </button>
     <!-- No clear button here. Clear all sits in the menu's footer. -->
     <div class="af-menu" id="afMenu"></div>
@@ -24297,7 +24955,10 @@ function _navCrumbsHtml(forMode){
   /* Overview and Documents answer questions about the job, not about a
      task — a group or task name in their trail would describe a selection
      they are not showing. They name themselves instead. */
-  const tabOnly = (mode === 'overview')
+  /* Shop shows nothing of the scope, so a group or task in its trail
+     would describe a selection it is not showing — the same reason
+     Overview and Documents name themselves. */
+  const tabOnly = (mode === 'overview') || (mode === 'store')
     || (mode === 'artifact' && !(typeof selId !== 'undefined' && selId)
         && !(typeof selGroupKey !== 'undefined' && selGroupKey));
   const tab = ((typeof _WORK_MODES_ALL !== 'undefined' ? _WORK_MODES_ALL : [])
@@ -24310,9 +24971,12 @@ function _navCrumbsHtml(forMode){
   const sel = (typeof selId !== 'undefined' && selId && typeof TASKS !== 'undefined')
     ? TASKS.find(t => t.id === selId) : null;
   const gKey = sel ? sel.room : ((typeof selGroupKey !== 'undefined') ? selGroupKey : null);
-  if(!gKey && !sel){ parts.push(here('Scope')); }
+  /* The pane is titled Scope now, so the trail does not open with it —
+     side by side they read "Scope Scope". What is left is the part the
+     title cannot say: which group, and which task in it. With nothing
+     selected there is nothing left to say, and the trail is empty. */
+  if(!gKey && !sel){ /* the title has said it */ }
   else {
-    parts.push(link('Scope', 'selectScope()'));
     if(gKey){
       const gName = (typeof groupDisplayName === 'function')
         ? groupDisplayName(gKey, gKey) : String(gKey);
@@ -24373,52 +25037,203 @@ function _navForPane(mode){
           >${svgChevL()}Exit preview</button>
       </div><div class="work-nav-step work-nav-doc"></div>`;
     }
-    if(typeof _DOC_BAR === 'undefined' || !_DOC_BAR) return '';
+    /* On the index there is no document to name, but the pane is still a
+       pane: it says Documents and how many there are. */
+    if(typeof _DOC_BAR === 'undefined' || !_DOC_BAR){
+      return `<div class="work-nav-l">${_paneTitleHtml(mode)}${_paneViewHtml(mode)}</div>`
+        + `<div class="work-nav-r">${_paneActsHtml(mode)}</div>`;
+    }
     const d = _DOC_BAR;
+    /* "Document  Documents › Change Order 1" said the word twice at the
+       head of one band — the pane's name, then the same name again as
+       the first rung of the trail. The title IS that rung: it names the
+       pane and it is the way back to the index, so it carries the trail
+       rather than standing in front of a copy of itself. */
     return `<div class="work-nav-l">
+      <h2 class="pane-t"><button type="button" class="pane-t-back" onclick="${d.close}"
+        title="Back to all documents">Documents</button></h2>
       <nav class="pgd-crumbs" aria-label="Breadcrumb">
-        <button type="button" class="pgd-crumb" onclick="${d.close}">Documents</button>
         ${_crumbSep()}
         <span class="pgd-crumb is-here" aria-current="page">${esc(d.name)}</span>
       </nav>
-    </div><div class="work-nav-step work-nav-doc">${d.right}</div>`;
+    </div><div class="work-nav-step work-nav-doc">${d.right}</div>${_paneActsHtml(mode)}`;
   }
-  /* Overview is about the job rather than about a place in the scope, so
-     its trail only named the tab the tab bar had just named. */
-  if(mode === 'overview') return '';
+  /* Overview has no place in the scope to report, but it is still a pane
+     and still says its name — with two open, a half that says nothing
+     reads as the band belonging to the other one. */
+  if(mode === 'overview'){
+    return `<div class="work-nav-l">${_paneTitleHtml(mode)}</div>${_paneActsHtml(mode)}`;
+  }
   /* Prev / Next step through whatever the surface is showing — the next
      task when a task is open, the next group when a group is. Every tab
      that follows the selection gets it: on Media and Floorplan the next
      task is the next set of pictures. Documents is left out, since its
      rows are documents rather than tasks. */
+  /* It belongs on every pane that follows the selection. What was wrong
+     on Media and Models was the UNIT, not the control: it stepped tasks
+     on panes that show a group's worth of things, so the buttons moved
+     something those panes never displayed. Each pane steps whatever it
+     is showing, and says so between the arrows — "2 of 7 groups" — so
+     the control reports a position rather than offering a bare pair of
+     chevrons to press and find out. */
   const FOLLOWS = {shop:1, pano:1, floorplan:1};
-  const hasTask = (typeof selId !== 'undefined') && !!selId;
+  /* Only Scope shows one task at a time. Media and Models show a whole
+     group, so a group is what they step. */
+  const hasTask = mode === 'shop' && (typeof selId !== 'undefined') && !!selId;
   let step = '';
+  const _stepHtml = (prevGo, prevTip, nextGo, nextTip, at) => `<div class="work-nav-step">
+    <button class="shop-nav-btn is-step" ${prevGo ? '' : 'disabled'}
+      onclick="${prevGo || ''}" title="${esc(prevTip)}"
+      aria-label="${esc(prevTip)}">${svgChevL()}</button>
+    <span class="step-at">${at}</span>
+    <button class="shop-nav-btn is-step" ${nextGo ? '' : 'disabled'}
+      onclick="${nextGo || ''}" title="${esc(nextTip)}"
+      aria-label="${esc(nextTip)}">${svgChevR()}</button>
+  </div>`;
   if(FOLLOWS[mode] && hasTask && typeof shopNavHasPrev === 'function'){
-    step = `<div class="work-nav-step">
-      <button class="shop-nav-btn" onclick="shopNav(-1)" ${shopNavHasPrev() ? '' : 'disabled'}
-        title="Previous task">${svgChevL()} Previous task</button>
-      <button class="shop-nav-btn" onclick="shopNav(1)" ${shopNavHasNext() ? '' : 'disabled'}
-        title="Next task">Next task ${svgChevR()}</button>
-    </div>`;
+    const list = (typeof shopNavList === 'function') ? shopNavList() : null;
+    const i = list ? list.findIndex(t => t.id === selId) : -1;
+    const at = (list && i >= 0)
+      ? `${i + 1} of ${list.length} task${list.length === 1 ? '' : 's'}`
+      : 'Task';
+    step = _stepHtml(
+      shopNavHasPrev() ? 'shopNav(-1)' : '', 'Previous task',
+      shopNavHasNext() ? 'shopNav(1)' : '',  'Next task', esc(at));
   } else if(FOLLOWS[mode] && typeof selGroupKey !== 'undefined' && selGroupKey){
     const gs = (typeof groupTasks === 'function') ? groupTasks(TASKS)
       : (typeof ROOMS !== 'undefined' ? ROOMS.map(r => ({key:r, name:r})) : []);
     const i = gs.findIndex(x => x.key === selGroupKey);
     const pv = (i > 0) ? gs[i - 1] : null, nx = (i >= 0) ? gs[i + 1] : null;
     const q = k => String(k).replace(/'/g, "\\'");
-    step = `<div class="work-nav-step">
-      <button class="shop-nav-btn" ${pv ? '' : 'disabled'}
-        onclick="${pv ? `selectGroup('${esc(q(pv.key))}')` : ''}"
-        title="${pv ? esc(pv.name) : 'No previous group'}">${svgChevL()} Previous group</button>
-      <button class="shop-nav-btn" ${nx ? '' : 'disabled'}
-        onclick="${nx ? `selectGroup('${esc(q(nx.key))}')` : ''}"
-        title="${nx ? esc(nx.name) : 'No next group'}">Next group ${svgChevR()}</button>
-    </div>`;
+    const at = (i >= 0)
+      ? `${i + 1} of ${gs.length} group${gs.length === 1 ? '' : 's'}`
+      : 'Group';
+    step = _stepHtml(
+      pv ? `selectGroup('${esc(q(pv.key))}')` : '', pv ? pv.name : 'No previous group',
+      nx ? `selectGroup('${esc(q(nx.key))}')` : '', nx ? nx.name : 'No next group',
+      esc(at));
   }
-  const crumbs = _navCrumbsHtml(mode);
-  if(!crumbs && !step) return '';
-  return `<div class="work-nav-l">${crumbs}</div>${step}`;
+  /* The trail is the scope's selection, and only the pane showing the
+     scope is reporting it. Printed in both halves it said the same
+     sentence twice and made the reference pane look like a second view
+     of the task list. A reference pane says what IT holds instead. */
+  /* No count beside the title. The pane is already full of the things
+     being counted, and the number changes with every filter — it was a
+     second, slower answer to a question the content answers first. */
+  /* No trail either. The page under this band already names the group
+     it is showing, so the band repeated it one line above itself. */
+  /* Everything you can DO to the pane sits together on the right: step
+     between groups, then the pane's own actions. */
+  return `<div class="work-nav-l">${_paneTitleHtml(mode)}${_paneViewHtml(mode)}</div>`
+    + `<div class="work-nav-r">${step}${_paneActsHtml(mode)}</div>`;
+}
+/* What this pane has in it, in the reference's words: a count, quietly,
+   after the name. */
+function _paneCountHtml(mode){
+  const n = x => (x === 1 ? '1' : String(x));
+  let txt = '';
+  try {
+    if(mode === 'pano'){
+      const c = (typeof _ART_PHOTO_TASKS !== 'undefined' && typeof allPhotos === 'function')
+        ? allPhotos().length : (typeof PHOTOS !== 'undefined' ? PHOTOS.length : 0);
+      if(c) txt = n(c) + (c === 1 ? ' photo' : ' photos');
+    } else if(mode === 'floorplan'){
+      const c = (typeof ROOMS !== 'undefined') ? ROOMS.length : 0;
+      if(c) txt = n(c) + (c === 1 ? ' room' : ' rooms');
+    } else if(mode === 'artifact'){
+      const c = (typeof VERSIONS !== 'undefined') ? VERSIONS.length : 0;
+      if(c) txt = n(c) + (c === 1 ? ' document' : ' documents');
+    }
+  } catch(e){ txt = ''; }
+  return txt ? `<span class="pane-m">${esc(txt)}</span>` : '';
+}
+/* ── A pane says its own name ─────────────────────────────────────────
+   The band used to open with the trail in the same small mono caps the
+   tab bar uses, so the first thing each half said was a word already
+   printed above it, at the same size, in the same face. A pane is a
+   thing on the page: it is titled, in the heading face, and what used to
+   be the whole trail becomes the quiet line after the title that says
+   where in the scope you are. */
+function _paneTitleHtml(mode){
+  const m = (typeof WORK_MODES !== 'undefined')
+    ? WORK_MODES.find(x => x.id === mode) : null;
+  let name = m ? m.label : '';
+  if(mode === 'artifact' && typeof openHistoricalId !== 'undefined' && openHistoricalId){
+    name = 'Document';
+  }
+  if(!name) return '';
+  return `<h2 class="pane-t">${esc(name)}</h2>`;
+}
+/* ── what this pane is showing ────────────────────────────────────────
+   The view switch and the pane's own actions, on a chevron beside its
+   name: Media's Gallery or Timeline, Documents' List or Thumbnails, the
+   scope's row density, the plan's measurement tools. They used to hang
+   off the tab, where with two panes open the same control appeared twice
+   in one strip and neither said which half it drove. */
+/* Two questions, not one. WHICH VIEW the pane is in — Gallery or
+   Timeline, Rooms or Floor plan, List or Thumbnails — is a thing you
+   want to read without opening anything, so it is named beside the
+   title. HOW THAT VIEW IS SET — what it shows, how big the thumbnails
+   are, what it groups by — is a drawer, behind the sliders, and what is
+   in it follows from the view: the timeline's grouping is not a question
+   the gallery can answer. They were one menu, which made the view a
+   setting among settings and hid the answer behind a click. */
+function _paneSpecSplit(mode){
+  const spec = (typeof _tabViewSpec === 'function') ? _tabViewSpec(mode) : null;
+  const acts = (typeof _tabActionSpec === 'function') ? _tabActionSpec(mode) : [];
+  const groups = (spec && spec.groups) || [];
+  /* The first group is always the view. Scope's "Task rows" is its
+     view the same way Media's Gallery/Timeline/Moodboard is — a pane
+     with one way of looking at it just has a shorter list. */
+  return {spec, acts, view: groups[0] || null, rest: groups.slice(1)};
+}
+function _paneViewHtml(mode){
+  const {spec, view} = _paneSpecSplit(mode);
+  if(!view) return '';
+  const open = (typeof VIEW_MENU_OPEN !== 'undefined') && VIEW_MENU_OPEN === mode;
+  return `<span class="pane-view${open ? ' is-open' : ''}">
+    <button type="button" class="pane-view-b" aria-haspopup="menu" aria-expanded="${open}"
+      onclick="event.stopPropagation();viewMenuToggle('${mode}')"
+      title="${esc(view.k)}" aria-label="${esc(view.k)}"
+      ><span class="pane-view-k">View</span
+      ><span class="pane-view-now">${esc(spec.now || view.k)}</span
+      ><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    ${open ? _tabMenuHtml(mode, {name: spec.name, now: spec.now, groups: [view]}, [], true) : ''}
+  </span>`;
+}
+function _paneToolsHtml(mode){
+  const {spec, acts, rest} = _paneSpecSplit(mode);
+  if(!rest.length && !acts.length) return '';
+  const open = (typeof TOOL_MENU_OPEN !== 'undefined') && TOOL_MENU_OPEN === mode;
+  return `<span class="pane-tools${open ? ' is-open' : ''}">
+    <button type="button" class="pane-tools-b" aria-haspopup="menu" aria-expanded="${open}"
+      onclick="event.stopPropagation();toolMenuToggle('${mode}')"
+      title="Settings for this view" aria-label="Settings for this view"
+      ><svg viewBox="0 0 14 14" aria-hidden="true"
+        ><path d="M1.5 3.5h11M1.5 10.5h11"/><path d="M4.6 1.8v3.4M9.4 8.8v3.4"/></svg></button>
+    ${open ? _tabMenuHtml(mode, {name: spec.name, now: spec.now, groups: rest}, acts) : ''}
+  </span>`;
+}
+/* ── and carries the two things you can do to it ──────────────────────
+   Full view and close belong to the pane, not to the tab bar: they are
+   about this half of the screen. With one pane open there is nothing to
+   close and nothing to grow into, so neither is drawn — the same rule
+   the reference follows. */
+/* The sliders belong with the other things you can do TO this pane, not
+   off on their own: expand it, set it, close it, left to right. */
+function _paneActsHtml(mode){
+  const tools = _paneToolsHtml(mode);
+  const split = (typeof splitMode !== 'undefined' && splitMode)
+    && mode && (mode === workMode || mode === splitMode);
+  if(!split) return tools ? `<div class="pane-acts">${tools}</div>` : '';
+  return `<div class="pane-acts">
+    ${tools}
+    <button type="button" class="pane-lnk" onclick="pickWorkMode('${mode}')"
+      title="Full view" aria-label="Full view"><svg viewBox="0 0 12 12" aria-hidden="true"
+      ><path d="M7.2 1.4h3.4v3.4M4.8 10.6H1.4V7.2M10.6 1.4 6.6 5.4M1.4 10.6l4-4"/></svg></button>
+    <button type="button" class="pane-x" onclick="splitToggle('${mode}')"
+      title="Close this pane" aria-label="Close this pane">&times;</button>
+  </div>`;
 }
 function renderWorkNav(){
   const bar = document.getElementById('workNav');
@@ -24607,7 +25422,10 @@ function selectScope(){
 /* Stand-in for whatever the platform passes in. Name and address are
    separate fields — a project can be "Wedgewood — Maple St Reno" at 3484
    South Main Street. */
-const PROJECT = {name:'Main St Renovation', id:'WG-244171'};
+/* The job's Kai id carries the prefix, like the property's: the number
+   is quoted out loud and typed into other systems, so it travels with
+   the name of the thing that issued it. */
+const PROJECT = {name:'Main St Renovation', id:'KAI-244171'};
 /* The job and the property behind the scope. Everything the Overview tab
    reads lives here rather than being written into its markup, so the one
    place that owns an address is the record, not a template. */
@@ -24650,7 +25468,10 @@ const PROPERTY = {
   acreage:   '0.41',
   garage:    'Yes',
   market:    'Wilmington',
-  propertyId:'418207',
+  /* The Kai id carries its own prefix — it is quoted out loud and typed
+     into other systems, so the number travels with the name of the thing
+     that issued it. */
+  propertyId:'KAI-418207',
   /* Whose turn it is. Turn-based work means the job always sits with
      somebody, and that is the one fact on the strip that changes daily. */
   waitingOn: 'M. Abbott',
@@ -25309,6 +26130,20 @@ function escText(s){
    label has to appear on all of them or the same group reads as two
    different things depending on where you're looking. Returns escaped
    HTML, so call sites don't wrap it again. */
+/* ── Focus ───────────────────────────────────────────────────────────
+   A group header on the scope tab is a way into that group, and it did
+   not look like one: the name was a button and the rest of the band —
+   the census, the money, the whole width of the row — was inert. You
+   had to find the four characters of the name to get in.
+
+   Focus is the row answering the cursor: the whole band lights, so it
+   is obvious before you click that this strip is one thing and that
+   thing is a door. The link is the click, anywhere along it. */
+function focusGroupOpen(key, e){
+  if(e && e.target && e.target.closest
+     && e.target.closest('button:not(.pgd-scope-grp),a')) return;
+  if(typeof selectGroup === 'function') selectGroup(key);
+}
 function groupDisplayName(key, name){
   const lbl = groupLabels[key];
   return escText(name) + (lbl ? ` (${escText(lbl)})` : '');
@@ -27539,7 +28374,7 @@ const _urlTab = new URLSearchParams(window.__KAI_QS || window.location.search).g
 /* Opens on Overview. The editor is where the work is done, but it is not
    where a job is picked up: the first question on opening a property is
    what it is and where it has got to, and that is this tab. */
-let workMode = ['gallery','floorplan','shop','artifact','progress','pano','overview'].includes(_urlTab)
+let workMode = ['gallery','floorplan','shop','store','artifact','progress','pano','overview'].includes(_urlTab)
   ? _urlTab : 'overview';   // 'overview' | 'shop' | 'artifact' | 'pano' | 'floorplan' | 'progress' | 'gallery'
 // Tab ids intentionally kept as 'pano' / 'progress' (URL routing, body
 // classes, and postMessage payloads all key off them). Only the display
@@ -27564,10 +28399,17 @@ const _WORK_MODES_ALL = [
      stays `pano` — it is the URL param and the dispatch key, and the
      ids in this list have never matched the labels. */
   {id:'pano',     label:'Media'},
-  /* Floorplan, not Measurements: the drawing is what the tab opens on, and
-     the measurements are read off it. The id stays — it is the URL param
-     and the dispatch key. */
-  {id:'floorplan',label:'Floorplan'},
+  /* Models. The tab holds the captured model of the property — the plan,
+     the 3D view, the rooms read off them — and "Floorplan" named only the
+     flattest of the three. The id stays: it is the URL param and the
+     dispatch key, and the ids here have never matched the labels. */
+  /* Shop sits between the media and the models because that is the order
+     the work runs in: you look at what is there, you look at the model of
+     it, and you buy against both. Its id is `store` — `shop` has been the
+     Scope tab's dispatch key since before this tab existed, and two tabs
+     answering to one key would route both to the same renderer. */
+  {id:'store',    label:'Shop'},
+  {id:'floorplan',label:'Models'},
   /* Documents, not Record. The record of where the job stands moved to
      Overview; this tab is the filing cabinet — scopes, change orders,
      shared copies, purchase orders. */
@@ -27589,14 +28431,15 @@ if(_projModeParam === 'closeout-approved' && workMode === 'shop') workMode = 'ar
    Every tab pairs. Overview is the facts about the property, Record is
    what the job total has done and the documents that did it — both are
    things you want beside the work rather than instead of it. */
-const SPLITTABLE = ['overview', 'shop', 'pano', 'floorplan', 'artifact'];
+const SPLITTABLE = ['overview', 'shop', 'pano', 'store', 'floorplan', 'artifact'];
 /* ── Media tab ────────────────────────────────────────────────────────
    Two readings of one set of media. Gallery groups by where a photo
    belongs — scope, group, task — and is where everything is managed:
    add, move, delete, select. Timeline groups by when it was taken and
    is read-only; it answers a different question and nothing is edited
    from it. */
-let MEDIA_VIEW = 'gallery';      // 'gallery' | 'timeline'
+let MEDIA_VIEW = 'gallery';      // 'gallery' | 'timeline' | 'moodboard'
+const _MEDIA_VIEW_LBL = {gallery:'Gallery', timeline:'Timeline', moodboard:'Moodboard'};
 let MEDIA_TYPE = 'all';          // 'all' | 'photos' | 'videos'
 let MEDIA_BIG = false;           // thumbnail size, same two states as the
                                  // artifact photo column
@@ -27624,7 +28467,7 @@ function _mediaSizeIco(w, h){
     (14 - h) / 2}" width="${w}" height="${h}"/></svg>`;
 }
 function setMediaView(v){
-  MEDIA_VIEW = (v === 'timeline') ? 'timeline' : 'gallery';
+  MEDIA_VIEW = _MEDIA_VIEW_LBL[v] ? v : 'gallery';
   if(typeof renderWorkHdr === 'function') renderWorkHdr();
   if(typeof renderWork === 'function') renderWork();
 }
@@ -27753,6 +28596,7 @@ function _applyWorkMode(){
   if(typeof closeFly === 'function' && typeof flyState !== 'undefined' && flyState) closeFly();
   document.body.classList.remove('art-lb-open');
   if(typeof _syncSidebarAuto === 'function') _syncSidebarAuto();
+  if(typeof _syncSidebarForWidth === 'function') _syncSidebarForWidth();
   renderWorkHdr();
   try { renderWork(); }
   catch(err){
@@ -27980,18 +28824,11 @@ function renderWorkHdr(){
        it belonged to — so with two panes open MEDIA and MEASUREMENTS
        each appeared twice in one strip. On the tab, the tab name IS the
        label and the repeat goes away. */
-    const spec = _tabViewSpec(m.id);
-    const acts = _tabActionSpec(m.id);
-    const hasTools = on && (spec || acts.length);
-    const menuOpen = VIEW_MENU_OPEN === m.id;
-    const caret = hasTools
-      ? `<button class="wmode-tools${menuOpen ? ' is-open' : ''}" tabindex="-1"
-          aria-haspopup="menu" aria-expanded="${menuOpen}"
-          onclick="event.stopPropagation();viewMenuToggle('${m.id}')"
-          title="${esc(label)} options" aria-label="${esc(label)} options">
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
-        </button>` : '';
-    const menu = (hasTools && menuOpen) ? _tabMenuHtml(m.id, spec, acts) : '';
+    /* The tools moved down to the pane's own band. A tab is a way to open
+       a pane; what the pane is showing is a question about the pane, and
+       it is answered beside the pane's name — which is also the only
+       place that still works once the tab is a word in the dark bar. */
+    const caret = '', menu = '';
     return `<span class="wmode-wrap${on ? ' active' : ''}${inSplit(m.id) ? ' in-split' : ''}">
       <button class="wmode${on ? ' active' : ''}" onclick="pickWorkMode('${m.id}')">${label}</button>${glyph}${caret}${menu}
     </span>`;
@@ -28019,6 +28856,21 @@ function renderWorkHdr(){
 /* Every tool now hangs off its own tab, so this strip carries none. */
 const viewCluster = '';
 document.getElementById('workHdr').innerHTML = `<div class="wmode-tabs">${tabs}</div>${scopeTools}${viewCluster}${videoBtn}`;
+  /* ── The tabs ride up into the dark bar ─────────────────────────────
+     They are built here because this is where their state lives — which
+     tab is open, which is paired, whether a document has taken a tab's
+     name, what each one's tools are. Rendering them a second time in the
+     shell would mean a second copy of all of that, kept in step by hand.
+     So the shell gets the markup this function already made and shows it;
+     a click there posts back the handler it carried, and it runs in the
+     scope that owns it. The panel keeps its own copy in the DOM, hidden,
+     so nothing that measures or queries the row has to change. */
+  try {
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:'kai-tabs', html:
+        `<div class="wmode-tabs">${tabs}</div>`}, '*');
+    }
+  } catch(e){}
   // Rebuild the af menu contents now that the button is back in the DOM.
   if(typeof renderFilter === 'function') renderFilter();
 }
@@ -28914,7 +29766,7 @@ function _ovIdentityHtml(P){
              to sit against this label is gone: the strip has one control
              now, in its top right, and this is one of the fields it
              opens. */
-          const lbl = 'Kai ID';
+          const lbl = '[Kai] ID';
           return `<div class="ov-f ov-id-f ov-id-orgf"><span class="ov-k">${esc(lbl)}</span>
             <span class="ov-v">${OV_ID_EDIT
               ? `<input class="ov-in ov-in-org" id="ovOrgIdIn" value="${esc(ORG.id || '')}"
@@ -29476,7 +30328,12 @@ function _ovActHtml(){
           : ''}</span>
         ${e.hand ? `<span class="oa-hand">Handed off to <b>${esc(e.hand)}</b></span>` : ''}
       </span>
-      <span class="oa-c-art"><b>${esc(e.art)}</b><i>${esc(e.artSt)}</i></span>
+      ${/* Approved is the one green in the product, and the status under a
+            document's name in the feed is a status like any other — in
+            muted tan it was the only approved mark on the page that did
+            not say so in green. */ ''}
+      <span class="oa-c-art"><b>${esc(e.art)}</b><i class="${
+        /^approved$/i.test(String(e.artSt || '')) ? 'is-approved' : ''}">${esc(e.artSt)}</i></span>
       <span class="oa-c-note">${esc(e.note)}</span>
       <span class="oa-c-diff${e.diff == null ? '' : (e.diff < 0 ? ' is-down' : ' is-up')}">${
         e.diff == null ? '—'
@@ -31933,6 +32790,7 @@ function _renderWorkOne(){
   // — checked before the empty-scope branch below so it wins regardless of
   // task count, and before the real renderers so they never even run.
   if(workMode==='gallery'){ document.getElementById('workBody').innerHTML = `<div class="ph"><span class="ph-desc">Check Christine's files for Gallery tab</span></div>`; return; }
+  if(workMode==='store'){ document.getElementById('workBody').innerHTML = `<div class="ph"><span class="ph-desc">See Quinn's file</span></div>`; return; }
   if(workMode==='floorplan'){ renderMeasurements(); return; }
   if(workMode==='progress'){ document.getElementById('workBody').innerHTML = `<div class="ph"><span class="ph-desc">Check Christine's files for Activity tab</span></div>`; return; }
   // Empty scope (Step 1 · Empty draft) — every remaining tab shows its own
@@ -33094,7 +33952,16 @@ const ROOM_DIMS = {
 const EXTERIOR_ROOMS = ['Garage'];
 function isExteriorRoom(room){ return EXTERIOR_ROOMS.indexOf(room) !== -1; }
 
-function roomDims(room){ return ROOM_DIMS[room] || {w:10, l:10, h:9}; }
+/* A room nobody has measured is a 10 x 10 box to drag into shape, even
+   where the seed data happens to carry numbers for it. Whatever is in
+   ROOM_DIMS for an unmeasured room is a guess, and drawing a guess at
+   full size says it was surveyed. The rollups exclude unmeasured rooms
+   either way, so nothing counts these 100 sqft. */
+function roomDims(room){
+  if(room && typeof roomMeasured === 'function' && !roomMeasured(room))
+    return {w:10, l:10, h:9};
+  return ROOM_DIMS[room] || {w:10, l:10, h:9};
+}
 
 /* ══════════ ROOM INDEX (scope-level floor plan — Variant A) ══════════
    Added from Floorplan.html. Renders when the Floor plan tab is open and
@@ -33517,6 +34384,11 @@ function fpStat(label,val,unit){
 /* SVG floor plan — reproduces the reference outline, rotated to a vertical orientation.
    Coordinate space 0..600 (w) x 0..900 (h); the plan sits inset with dimension chains. */
 function fpPlanSVG(d, room){
+  /* Nothing in it yet: an unmeasured room draws walls and its two
+     dimensions and no more. Doors, windows and placed items are things
+     somebody recorded, and inventing them on a room nobody has walked
+     would be the drawing claiming to know the house. */
+  const _fpBare = !!(room && typeof roomMeasured === 'function' && !roomMeasured(room));
   const ink='var(--ink)', paper='var(--paper)', win='#A9D3E8', stroke='var(--stroke)';
   const W=2.5; // wall stroke
   /* Portrait plan. Reference rotated 90° CW:
@@ -33525,9 +34397,24 @@ function fpPlanSVG(d, room){
        ref bottom wall (door)       → LEFT edge, door on it
        ref right wall (chamfer+win) → BOTTOM edge, chamfer + window
      Body box: x 150..450, y 95..735  */
-  const L=150, R=450, T=95, B=735;
+  /* A measured room is drawn from its survey: an alcove on one wall,
+     chamfered corners at the foot, a door and two windows. A room
+     nobody has walked has none of that, and inheriting this outline
+     gave an unmeasured 10 x 10 a bay window and a cut corner it was
+     never found to have. Bare, it is the square it says it is — 300 on
+     a side, centred in the same frame the surveyed plan uses. */
+  const L = _fpBare ? 125 : 150, R = _fpBare ? 455 : 450;
+  const T = _fpBare ? 235 : 95, B = _fpBare ? 565 : 735;
+  /* Walls have thickness. A surveyed plan carries it in the weight of
+     its outline; an empty room is nothing but its walls, so they are
+     drawn properly — an outer face, an inner face, and the thickness
+     between them filled. A single heavy stroke read as a border round
+     a white box rather than as a room. */
+  const WT = 11;
   // outline, clockwise from top-left. Comments track each feature.
-  const wall=[
+  const wall = _fpBare
+    ? `M${L},${T} L${R},${T} L${R},${B} L${L},${B} Z`
+    : [
     `M${L},${T}`,
     // TOP edge (was left wall): rectangular alcove jutting UP
     `L210,${T}`, `L210,${T-42}`, `L300,${T-42}`, `L300,${T}`,   // alcove up
@@ -33562,7 +34449,7 @@ function fpPlanSVG(d, room){
     <path d="M${L+100},${doorTop} A100,100 0 0,1 ${L},${doorBot}" fill="none" stroke="${ink}" stroke-width="1.6"/>
     <path d="M${L},${doorTop} l6,-6 M${L},${doorTop} l6,6" stroke="${ink}" stroke-width="1.5" fill="none"/>`;
   // center fixture
-  const fixture=`<rect x="277" y="392" width="46" height="46" fill="${paper}" stroke="${ink}" stroke-width="2"/>`;
+  const fixture=`<g class="fp-builtin"><rect x="277" y="392" width="46" height="46" fill="${paper}" stroke="${ink}" stroke-width="2"/></g>`;
   // ── PLACED FLOORING ITEMS ── map ft-units to plan coords (body L..R × T..B)
   const bodyL=150, bodyR=450, bodyT=95, bodyB=735;
   const sx=(bodyR-bodyL)/d.w, sy=(bodyB-bodyT)/d.l;
@@ -33646,23 +34533,39 @@ function fpPlanSVG(d, room){
   const seg=(y1,y2,label)=>`
     <line x1="${lx-6}" y1="${y1}" x2="${lx+6}" y2="${y1}" stroke="${ink}" stroke-width="1"/>
     <line x1="${lx-6}" y1="${y2}" x2="${lx+6}" y2="${y2}" stroke="${ink}" stroke-width="1"/>
-    <g transform="translate(${lx},${(y1+y2)/2})"><rect x="-24" y="-12" width="48" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${label}</text></g>`;
-  const y0=T, y1=T+90, y2=B-90, y3=B;
-  const dimLeft=`<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y3}" stroke="${ink}" stroke-width="1"/>${seg(y0,y1,'2.5 ft')}${seg(y1,y2,d.l+' ft')}${seg(y2,y3,'3.5 ft')}`;
+    <g transform="translate(${lx},${(y1+y2)/2})"><rect x="-26" y="-12" width="52" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${label}</text></g>`;
+  /* The inset chain marks the room between the spaces either side of
+     it. A bare room has no such spaces, so its one chain spans the wall
+     itself, corner to corner. */
+  const y0=T, y1=_fpBare?T:T+90, y2=_fpBare?B:B-90, y3=B;
+  const _len = (typeof fpLen === 'function') ? fpLen : (v => v + ' ft');
+  /* A bare room is one length, not three. The 2'6" and 3'6" stubs are
+     the spaces either side of a room that has been surveyed; on a box
+     nobody has measured they are two more numbers presented as known. */
+  const dimLeft = _fpBare
+    ? `<line x1="${lx}" y1="${y1}" x2="${lx}" y2="${y2}" stroke="${ink}" stroke-width="1"/>${seg(y1,y2,_len(d.l))}`
+    : `<line x1="${lx}" y1="${y0}" x2="${lx}" y2="${y3}" stroke="${ink}" stroke-width="1"/>${seg(y0,y1,_len(2.5))}${seg(y1,y2,_len(d.l))}${seg(y2,y3,_len(3.5))}`;
   // TOP: short axis (single span across the body width)
-  const ty=28;
+  /* Above the top wall, not at a fixed height for a plan that is no
+     longer the full depth of the frame. */
+  const ty=_fpBare?(T-58):28;
   const dimTop=`
     <line x1="${L}" y1="${ty}" x2="${R}" y2="${ty}" stroke="${ink}" stroke-width="1"/>
     <line x1="${L}" y1="${ty-6}" x2="${L}" y2="${ty+6}" stroke="${ink}" stroke-width="1"/>
     <line x1="${R}" y1="${ty-6}" x2="${R}" y2="${ty+6}" stroke="${ink}" stroke-width="1"/>
-    <g transform="translate(${(L+R)/2},${ty})"><rect x="-24" y="-12" width="48" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${d.w} ft</text></g>`;
+    <g transform="translate(${(L+R)/2},${ty})"><rect x="-26" y="-12" width="52" height="24" fill="${paper}" stroke="${stroke}"/><text x="0" y="5" text-anchor="middle" class="fp-svgtag">${_len(d.w)}</text></g>`;
   return `<svg class="fp-svg" id="fpSvg" data-sx="${sx}" data-sy="${sy}" data-bl="${bodyL}" data-bt="${bodyT}" viewBox="40 5 470 790" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <defs>${defs}</defs>
-    <path d="${wall}" fill="var(--white)" stroke="${ink}" stroke-width="${W}" stroke-linejoin="miter"/>
-    ${win1}${win2}${door}${fixture}
-    ${shapes}
-    ${corners}
-    ${dimLeft}${dimTop}
+    ${_fpBare
+      ? `<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"
+           fill="var(--sunken)" stroke="${ink}" stroke-width="1.4"/>
+         <rect x="${L+WT}" y="${T+WT}" width="${R-L-WT*2}" height="${B-T-WT*2}"
+           fill="var(--white)" stroke="${ink}" stroke-width="1.4"/>`
+      : `<path d="${wall}" fill="var(--white)" stroke="${ink}" stroke-width="${W}" stroke-linejoin="miter"/>`}
+    ${_fpBare ? '' : `${win1}${win2}${door}${fixture}`}
+    ${_fpBare ? '' : shapes}
+    ${_fpBare ? '' : corners}
+    <g class="fp-dims">${dimLeft}${dimTop}</g>
   </svg>`;
 }
 function fpDim(label,val,unit){
@@ -33995,6 +34898,11 @@ document.addEventListener('click',e=>{ if(flooringMenuOpen && !e.target.closest(
 document.addEventListener('click',e=>{ if(objTypeMenuOpen && !e.target.closest('.fp-typedd')){ objTypeMenuOpen=false; const m=document.querySelector('.fp-type-menu'); if(m) m.classList.remove('open'); } });
 
 function floorplanContent(ctx){
+  /* No empty state and no call to action. An unmeasured room is not a
+     blank page to be offered something on — it is a 10 x 10 box waiting
+     to be dragged into shape, which roomDims() already returns for any
+     room it has no entry for. The room you are about to measure is the
+     thing on screen. */
   const d=roomDims(ctx.room);
   const floorArea=d.w*d.l;
   const perimeter=2*(d.w+d.l);
@@ -34102,6 +35010,57 @@ function fpHandleKey(e){
 
 
 let MEAS_VIEW = 'rooms';          // 'rooms' | 'plan'
+/* What the Models pane shows is one question with three answers, so the
+   chip asks it once. Underneath it is still two flags: whether we are on
+   a plan at all, and which plan. */
+let FP_LEVEL = 1;
+let FP_BUILTINS = true;      // the room's built-in fixture
+let FP_FURNITURE = true;     // the placed items
+let FP_SIZES = true;         // the dimension chains
+let FP_NAMES = true;         // the labels on those items
+let FP_Q3D = 'high';
+let FP_UNITS = 'ftin';       // 'ftin' | 'in' | 'ft'
+let FP_SNAP = true;
+function modelView(){
+  if(MEAS_VIEW !== 'plan') return 'list';
+  return (typeof fpView !== 'undefined' && fpView === '3d') ? '3d' : '2d';
+}
+function setModelView(v){
+  if(v === 'list'){ setMeasView('rooms'); return; }
+  if(typeof fpView !== 'undefined') fpView = (v === '3d') ? '3d' : '2d';
+  setMeasView('plan');
+}
+function _fpSet(k, v){
+  if(k === 'level') FP_LEVEL = v;
+  else if(k === 'builtins') FP_BUILTINS = v;
+  else if(k === 'furniture') FP_FURNITURE = v;
+  else if(k === 'sizes') FP_SIZES = v;
+  else if(k === 'names') FP_NAMES = v;
+  else if(k === 'q3d') FP_Q3D = v;
+  else if(k === 'units') FP_UNITS = v;
+  else if(k === 'snap') FP_SNAP = v;
+  _fpSyncFlags();
+  if(typeof renderWorkNav === 'function') renderWorkNav();
+  if(typeof renderWork === 'function') renderWork();
+}
+function _fpSyncFlags(){
+  if(typeof document === 'undefined' || !document.body) return;
+  document.body.classList.toggle('fp-no-builtins', !FP_BUILTINS);
+  document.body.classList.toggle('fp-no-furniture', !FP_FURNITURE);
+  document.body.classList.toggle('fp-no-sizes', !FP_SIZES);
+  document.body.classList.toggle('fp-no-names', !FP_NAMES);
+}
+/* One number, written the way the drawer asks for it. */
+function fpLen(ft){
+  const n = Number(ft);
+  if(!isFinite(n)) return String(ft);
+  if(FP_UNITS === 'in') return Math.round(n * 12) + ' in';
+  if(FP_UNITS === 'ft') return (Math.round(n * 10) / 10) + ' ft';
+  const f = Math.floor(n), i = Math.round((n - f) * 12);
+  if(i === 0) return f + '\u2032';
+  if(i === 12) return (f + 1) + '\u2032';
+  return f + '\u2032 ' + i + '\u2033';
+}
 function setMeasView(v){
   MEAS_VIEW = (v === 'plan') ? 'plan' : 'rooms';
   if(typeof renderWorkHdr === 'function') renderWorkHdr();
@@ -34134,6 +35093,7 @@ function renderPano(){
     <div class="media-body${MEDIA_VIEW === 'gallery' ? ' is-gallery' : ''}" id="mediaBody"></div>
   </div>`;
   const slot = document.getElementById('mediaBody');
+  if(MEDIA_VIEW === 'moodboard'){ renderMoodboard(slot); return; }
   if(MEDIA_VIEW === 'timeline'){
     /* The timeline writes to #workBody like every other renderer, so the
        slot wears the id for the length of its own render — the same
@@ -34252,6 +35212,7 @@ function _tabViewSpec(mode){
       {k:'View', opts:[
         {id:'gallery', label:'Gallery', on: MEDIA_VIEW === 'gallery', go:"setMediaView('gallery')"},
         {id:'timeline', label:'Timeline', on: MEDIA_VIEW === 'timeline', go:"setMediaView('timeline')"},
+        {id:'moodboard', label:'Moodboard', on: MEDIA_VIEW === 'moodboard', go:"setMediaView('moodboard')"},
       ]},
       {k:'Show', opts:[
         {id:'all', label:'All', on: MEDIA_TYPE === 'all', go:"setMediaType('all')"},
@@ -34259,8 +35220,10 @@ function _tabViewSpec(mode){
         {id:'videos', label:'Videos', on: MEDIA_TYPE === 'videos', go:"setMediaType('videos')"},
       ]},
     ];
-    /* Thumbnail size belongs to the grid, so it stays out of the matrix. */
-    if(MEDIA_VIEW !== 'timeline'){
+    /* Every view here is made of thumbnails, so every view can size them —
+       the timeline reads the same setting through TASK_MEDIA_SIZE. */
+    const _mb = MEDIA_VIEW === 'moodboard';
+    {
       const _sz = (typeof MEDIA_SIZE !== 'undefined') ? MEDIA_SIZE : (MEDIA_BIG ? 'lg' : 'sm');
       groups.push({k:'Thumbnails', opts:[
         {id:'sm', label:'Small',  icon:_mediaSizeIco(7, 5),   on: _sz === 'sm', go:"setMediaSize('sm')"},
@@ -34271,10 +35234,13 @@ function _tabViewSpec(mode){
     /* Date grain now belongs to BOTH views — the gallery bands a section's
        media, the timeline bands its rows. Each keeps its own state; the
        row is shared because the question is. */
-    {
+    /* The moodboard is deliberately one undated wall, so it has no
+       grain to set and nothing to cluster — just what is on it and how
+       big. The timeline answers the same questions the gallery does. */
+    if(!_mb){
       const _tl = MEDIA_VIEW === 'timeline';
       const _now = _tl ? ((typeof TLG_ZOOM !== 'undefined') ? TLG_ZOOM : 'month') : MEDIA_ZOOM;
-      groups.push({k:'Group media by', opts:['day','week','month'].map(z => ({
+      groups.push({k:'Group by', opts:['day','week','month'].map(z => ({
         id:z, label:z[0].toUpperCase() + z.slice(1), on: _now === z,
         go: _tl ? `tlgSetZoom('${z}')` : `setMediaZoom('${z}')`,
       }))});
@@ -34282,7 +35248,7 @@ function _tabViewSpec(mode){
     /* What a section IS. Groups rolls a room's task shots up under the
        room; Tasks lists them per task with the room's own above. The
        timeline's columns already answer this, so it asks only here. */
-    if(MEDIA_VIEW !== 'timeline'){
+    if(!_mb){
       groups.push({k:'Cluster by', opts:[
         {id:'groups', label:'Groups', on: MEDIA_CLUSTER === 'groups', go:"setMediaCluster('groups')"},
         {id:'tasks',  label:'Tasks',  on: MEDIA_CLUSTER === 'tasks',  go:"setMediaCluster('tasks')"},
@@ -34293,40 +35259,67 @@ function _tabViewSpec(mode){
        the empty ones — "Tasks" collided with Cluster by's own Tasks. */
     const all = (typeof _pmSections === 'function') ? _pmSections() : [];
     const withMedia = all.filter(_pmSecHasMedia);
-    if(withMedia.length > 0 && withMedia.length < all.length){
+    if(!_mb && withMedia.length > 0 && withMedia.length < all.length){
       groups.push({k:'Empty sections', opts:[
         {id:'wm', label:'Hide', on: !pmShowAll, go:'pmSetShowAll(false)'},
         {id:'allsec', label:'Show', on: pmShowAll, go:'pmSetShowAll(true)'},
       ]});
     }
-    /* Edit opens the selection the gallery already has. It sits last
-       because it is the only row here that changes the data rather than
-       the view — everything above it is a personal display preference. */
-    if(MEDIA_VIEW !== 'timeline'){
-      groups.push({k:'Management', opts:[
-        {id:'edit', label:'Edit', on: MEDIA_MANAGE === 'edit', go:"setMediaManage('edit')"},
-        {id:'view', label:'View', on: MEDIA_MANAGE !== 'edit', go:"setMediaManage('view')"},
-      ]});
-    }
-    return {name:'Media', now: MEDIA_VIEW === 'timeline' ? 'Timeline' : 'Gallery', groups};
+    /* Management came out of this drawer: every other row here is a
+       display preference, and Edit was the one that changed the data. */
+    return {name:'Media', now: _MEDIA_VIEW_LBL[MEDIA_VIEW] || 'Gallery', groups};
   }
   if(mode === 'floorplan'){
     const room = (typeof fpRoom === 'function') ? fpRoom() : null;
+    const mv = modelView();
     const groups = [
       {k:'View', opts:[
-        {id:'rooms', label:'Rooms', on: MEAS_VIEW === 'rooms', go:"setMeasView('rooms')"},
-        {id:'plan', label:'Floor plan', on: MEAS_VIEW === 'plan', go:"setMeasView('plan')"},
+        {id:'2d',   label:'2D Floorplan', on: mv === '2d',   go:"setModelView('2d')"},
+        {id:'3d',   label:'3D Floorplan', on: mv === '3d',   go:"setModelView('3d')"},
+        {id:'list', label:'List',         on: mv === 'list', go:"setModelView('list')"},
       ]},
     ];
-    if(MEAS_VIEW === 'plan' && room){
-      groups.push({k:'Plan', opts:[
-        {id:'2d', label:'2D plan', on: fpView === '2d', go:"setFpView('2d')"},
-        {id:'3d', label:'3D view', on: fpView === '3d', go:"setFpView('3d')"},
+    /* The list is an index of rooms, not a drawing, so none of the
+       drawing's settings apply to it. */
+    const _hs = (k, on) => ({k, opts:[
+      {id:'hide', label:'Hide', on: !on, go:`_fpSet('${k === 'Built-ins' ? 'builtins'
+        : k === 'Room sizes' ? 'sizes' : k === 'Room names' ? 'names' : 'furniture'}',false)`},
+      {id:'show', label:'Show', on: !!on, go:`_fpSet('${k === 'Built-ins' ? 'builtins'
+        : k === 'Room sizes' ? 'sizes' : k === 'Room names' ? 'names' : 'furniture'}',true)`},
+    ]});
+    if(mv !== 'list'){
+      const lv = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS : [1];
+      groups.push({k:'Level', opts: lv.map(n => ({
+        id:'l' + n, label:'Level ' + n, on: FP_LEVEL === n, go:`_fpSet('level',${n})`}))});
+      groups.push(_hs('Built-ins', FP_BUILTINS));
+      groups.push(_hs('Furniture and appliances', FP_FURNITURE));
+      groups.push(_hs('Room sizes', FP_SIZES));
+      groups.push(_hs('Room names', FP_NAMES));
+      /* Only the 3D view has a render to trade quality for. */
+      if(mv === '3d'){
+        groups.push({k:'3D quality', opts:[
+          {id:'low',  label:'Low',  on: FP_Q3D === 'low',  go:"_fpSet('q3d','low')"},
+          {id:'high', label:'High', on: FP_Q3D === 'high', go:"_fpSet('q3d','high')"},
+        ]});
+      }
+      groups.push({k:'Measurements', opts:[
+        {id:'ftin', label:'Ft & in', on: FP_UNITS === 'ftin', go:"_fpSet('units','ftin')"},
+        {id:'in',   label:'Inches',  on: FP_UNITS === 'in',   go:"_fpSet('units','in')"},
+        {id:'ft',   label:'Feet',    on: FP_UNITS === 'ft',   go:"_fpSet('units','ft')"},
       ]});
+      /* Snapping is an editing aid, so it belongs to the plan you can
+         drag things on, not to the 3D render. Shortened from "snap to
+         nearby walls, openings and edges" — at full length the label was
+         wider than the drawer. */
+      if(mv === '2d'){
+        groups.push({k:'Snap to walls and edges', opts:[
+          {id:'off', label:'Off', on: !FP_SNAP, go:"_fpSet('snap',false)"},
+          {id:'on',  label:'On',  on: !!FP_SNAP, go:"_fpSet('snap',true)"},
+        ]});
+      }
     }
-    const now = MEAS_VIEW === 'rooms' ? 'Rooms'
-      : (room ? (fpView === '3d' ? 'Floor plan · 3D' : 'Floor plan') : 'Floor plan');
-    return {name:'Floorplan', now, groups};
+    const now = mv === 'list' ? 'List' : (mv === '3d' ? '3D Floorplan' : '2D Floorplan');
+    return {name:'Models', now, groups};
   }
   return null;
 }
@@ -34606,12 +35599,21 @@ function mediaSelectToggle(){
   setMediaManage(MEDIA_SELECT ? 'view' : 'edit');
 }
 let VIEW_MENU_OPEN = null;
+let TOOL_MENU_OPEN = null;
+function toolMenuToggle(mode){
+  TOOL_MENU_OPEN = (TOOL_MENU_OPEN === mode) ? null : mode;
+  VIEW_MENU_OPEN = null;
+  if(typeof renderWorkNav === 'function') renderWorkNav();
+}
 function viewMenuToggle(mode){
+  TOOL_MENU_OPEN = null;
   VIEW_MENU_OPEN = (VIEW_MENU_OPEN === mode) ? null : mode;
   if(typeof renderWorkHdr === 'function') renderWorkHdr();
+  /* The menu lives in the band now, so the band is what has to redraw. */
+  if(typeof renderWorkNav === 'function') renderWorkNav();
 }
 function viewMenuPick(js){
-  VIEW_MENU_OPEN = null;
+  VIEW_MENU_OPEN = null; TOOL_MENU_OPEN = null;
   try { (new Function(js))(); } catch(e){ console.error('view pick', e); }
   /* Redraw the tab strip after the action, not before: the menu lives in
      the strip and its segments report state the action has just changed.
@@ -34620,11 +35622,16 @@ function viewMenuPick(js){
      the row opened, the menu stayed open on the old choice, and the tab's
      own view chip never appeared. */
   if(typeof renderWorkHdr === 'function') renderWorkHdr();
+  if(typeof renderWorkNav === 'function') renderWorkNav();
 }
 document.addEventListener('click', e => {
-  if(VIEW_MENU_OPEN && !e.target.closest('.view-sel, .wmode-wrap')){
-    VIEW_MENU_OPEN = null;
+  /* .pane-tools is where the menu hangs now; clicking inside it must not
+     count as clicking away from it. */
+  if((VIEW_MENU_OPEN || TOOL_MENU_OPEN)
+     && !e.target.closest('.view-sel, .wmode-wrap, .pane-tools, .pane-view')){
+    VIEW_MENU_OPEN = null; TOOL_MENU_OPEN = null;
     if(typeof renderWorkHdr === 'function') renderWorkHdr();
+    if(typeof renderWorkNav === 'function') renderWorkNav();
   }
 });
 /* The verbs a tab offers, as data rather than markup, so they can live
@@ -34646,15 +35653,28 @@ function _tabActionSpec(mode){
    written as rows says "pick one of these" only by going bold when you do;
    as a bar the options are visibly one choice, the chosen one is filled,
    and five groups fit in the height three used to take. */
-function _tabMenuHtml(mode, spec, acts){
-  const groups = spec ? spec.groups.map(g => `<div class="view-menu-k">${esc(g.k)}</div>
+function _tabMenuHtml(mode, spec, acts, asList){
+  /* The view chip lists its views as rows. A segmented switch is for a
+     setting with two or three states you flip between in place; this is
+     a menu you opened to choose from, and it should read like one. */
+  if(asList){
+    const rows = (spec ? spec.groups : []).map(g => g.opts.map(o =>
+      `<button role="menuitemradio" aria-checked="${o.on}"
+        class="view-menu-it is-pick${o.on ? ' is-on' : ''}"
+        onclick="viewMenuPick(${JSON.stringify(o.go).replace(/"/g, '&quot;')})"
+        >${o.ico || ''}<span>${esc(o.label)}</span></button>`).join('')).join('');
+    return `<div class="view-menu is-tabmenu is-list" role="menu"
+      onclick="event.stopPropagation()">${rows}</div>`;
+  }
+  const groups = spec ? spec.groups.map(g => `<div class="view-grp"
+    ><div class="view-menu-k">${esc(g.k)}</div>
     <div class="view-seg" role="group" aria-label="${esc(g.k)}">${g.opts.map(o =>
       `<button role="menuitemradio" aria-checked="${o.on}"
         class="view-seg-b${o.icon ? ' is-ico' : ''}${o.ico ? ' has-ico' : ''}${o.on ? ' is-on' : ''}"
         ${o.icon ? `aria-label="${esc(o.label)}" data-tiptxt="${esc(o.label)}"` : ''}
         onclick="viewMenuPick(${JSON.stringify(o.go).replace(/"/g, '&quot;')})">${
           o.icon || (o.ico ? o.ico + `<span>${esc(o.label)}</span>` : esc(o.label))
-        }</button>`).join('')}</div>`).join('') : '';
+        }</button>`).join('')}</div></div>`).join('') : '';
   /* A box in front of the label. These are modes you turn on and leave on,
      and as bare words under four segmented bars they read as headings for a
      group that never came — nothing said they could be clicked, or that one
@@ -36865,7 +37885,34 @@ function roomMeas(room){
 /* Which rooms have been measured. In a real project this comes from the
    Measurements tab; here one room is left unmeasured on purpose so the
    empty state is something you can actually look at. */
-const MEAS_SKIP = ['Garage'];
+/* A bedroom, not the garage. A garage is left unmeasured as a matter of
+   course — it is not part of a home's square footage — so using it as
+   the unmeasured example made the gap look like a convention rather
+   than like work outstanding, which is what the empty state is for. */
+let MEAS_SKIP = ['Bedroom 2'];
+/* One list owns whether a room has been measured, and everything that
+   asks — the group card, the scope's coverage figure, the measurement
+   rollups — reads it through roomMeasured(). A room leaves the list when
+   its plan is actually set; the hook is here for whatever ends up making
+   that call in the editor. */
+function measureRoom(room){
+  const i = MEAS_SKIP.indexOf(room);
+  if(i === -1) return;
+  MEAS_SKIP.splice(i, 1);
+  if(typeof toast === 'function') toast(room + ' measured');
+  if(typeof renderAll === 'function') renderAll();
+}
+/* From the group card: the room's plan beside what you were reading,
+   not instead of it. You are measuring the room because of something in
+   the scope, and that something should stay on screen. */
+function measureGroupGo(room){
+  if(typeof selectGroup === 'function') selectGroup(room);
+  if(typeof setModelView === 'function') setModelView('2d');
+  const other = (typeof workMode !== 'undefined' && workMode !== 'floorplan')
+    ? workMode : 'shop';
+  if(typeof _setPair === 'function') _setPair('floorplan', other);
+  if(typeof _applyWorkMode === 'function') _applyWorkMode();
+}
 function roomMeasured(room){
   if(!room) return false;
   if(typeof PROJ_MODE !== 'undefined' && PROJ_MODE === 'draft-empty') return false;
@@ -38260,6 +39307,45 @@ function _pmTitle(){
   }
   return pmCtx.room || 'Photos';
 }
+/* A moodboard is the same media with the filing taken off: no sections,
+   no date bands, no counts, no checkboxes — one wall you look at. The
+   tags stay, because with no headings above them they are the only thing
+   saying where a shot came from. */
+function renderMoodboard(host){
+  const el = host || document.getElementById('mediaBody');
+  if(!el) return;
+  if(!pmCtx) pmCtx = {scope:'scope'};
+  const secs = (typeof _pmSections === 'function') ? _pmSections() : [];
+  const seen = {};
+  const shots = [];
+  if(MEDIA_TYPE !== 'videos'){
+    secs.forEach(sec => (sec.photos || []).forEach(ph => {
+      if(seen[ph.id]) return; seen[ph.id] = 1; shots.push(ph);
+    }));
+  }
+  const vids = [];
+  if(MEDIA_TYPE !== 'photos' && typeof videosForGroup === 'function'){
+    const rooms = {};
+    secs.forEach(sec => {
+      const r = sec.dest && sec.dest.room;
+      if(!r || rooms[r]) return; rooms[r] = 1;
+      videosForGroup(r).forEach(v => vids.push(v));
+    });
+  }
+  if(!shots.length && !vids.length){
+    el.innerHTML = `<div class="mb-wrap"><div class="ph"><span class="ph-desc">${
+      MEDIA_TYPE === 'videos' ? 'No video in this scope yet' : 'No media in this scope yet'
+    }</span></div></div>`;
+    return;
+  }
+  let i = 0;
+  const cells = vids.map(v => _pmVideoTileHtml(v)).concat(shots.map(ph =>
+    `<div class="pm-tile is-mb" data-pm-id="${ph.id}">
+      <div class="pm-tile-open" onclick="pmTileOpen(${ph.id},event)"
+        >${_pgdPhotoFigHtml(ph, i++, '', false)}</div>
+    </div>`));
+  el.innerHTML = `<div class="mb-wrap"><div class="pm-grid is-mb">${cells.join('')}</div></div>`;
+}
 function renderPhotoManager(host){
   /* Called with a host by the Media tab; called bare by the dozens of
      existing actions (move, delete, select) that just want a repaint. */
@@ -39112,9 +40198,10 @@ function _renderScopePageHtml(opts){
     const gCost = g.items.reduce((s,t) => s + dollars(t.cost), 0);
     const key = String(g.key).replace(/'/g, "\\'");
     const rows = g.items.map(t => _pgdTaskRowHtml(t, taskOnClick)).join('');
-    return `<div class="pgd-details-sec">
-      <div class="pgd-sec-hd">
-        <button class="pgd-scope-grp" onclick="selectGroup('${key}')" title="Open ${esc(g.name)}">
+    return `<div class="pgd-details-sec" data-grpsec="${esc(g.key)}">
+      <div class="pgd-sec-hd is-grplink" onclick="focusGroupOpen('${key}',event)"
+        title="Open ${esc(g.name)}">
+        <button class="pgd-scope-grp" onclick="event.stopPropagation();selectGroup('${key}')" title="Open ${esc(g.name)}">
           <span class="pgd-scope-grp-name">${groupDisplayName(key, g.name)}</span>
           <span class="pgd-scope-grp-go" aria-hidden="true">&rsaquo;</span>
         </button>
@@ -39129,7 +40216,10 @@ function _renderScopePageHtml(opts){
             ? PHOTOS.filter(p => p.room === g.name && (p.kind === 'group' || p.kind === 'task')).length : 0;
           const _nt = (typeof groupNotesForRoom === 'function') ? groupNotesForRoom(g.name).length : 0;
           const dot = '<span class="pgd-scope-dot">&middot;</span>';
-          const bits = [`${n} ${n === 1 ? 'task' : 'tasks'}`];
+          const _ar = (typeof roomAreaStr === 'function') ? roomAreaStr(g.name) : '';
+          const bits = [];
+          if(_ar) bits.push(esc(_ar));
+          bits.push(`${n} ${n === 1 ? 'task' : 'tasks'}`);
           /* Both counts open what they count, in the place built for
              reading it: photos in the media tab, notes in the drawer. */
           if(_ph) bits.push(`<button type="button" class="pgd-scope-grp-notes"
@@ -39158,7 +40248,7 @@ function _renderScopePageHtml(opts){
   }).join('');
 
   return `<div class="pgd">
-    <div class="pgd-hdr-box">
+    <div class="pgd-hdr-box grp-top">
       <div class="sec-taskcard-hdr">
         <div class="sec-taskcard-hdr-l">
           <!-- Project name leads the title and the ID leads the meta line,
@@ -39166,6 +40256,19 @@ function _renderScopePageHtml(opts){
                object seen twice. Both in ink: they identify the thing, where
                the counts beside them merely describe it. -->
           <div class="pgd-title"><span class="pgd-title-proj">${esc(PROJECT.name)}</span> Scope</div>
+          ${(() => {
+            /* The same three facts the groups carry, for the thing that
+               holds them: what state the work is in, its number, and how
+               much floor it covers. No tag and no description — a label
+               belongs to a room, and the scope's own name says what it
+               is. */
+            const _f = [gsPillHtml(rollupStatus(typeof TASKS !== 'undefined' ? TASKS : []))];
+            const _c = scopeCodeFor();
+            if(_c) _f.push(`<span class="grp-pill grp-pill-id">${esc(_c)}</span>`);
+            const _a = scopeAreaStr();
+            if(_a) _f.push(_factAreaHtml(_a, scopeAreaTip(), 'areaGoScope()'));
+            return `<div class="grp-facts">${_f.join('')}</div>`;
+          })()}
         </div>
         <div class="sec-taskcard-hdr-r">
           <span class="sec-taskcard-amt-line"><span class="sec-taskcard-amt">${totalDisplay}</span></span>
@@ -39949,18 +41052,7 @@ function _renderGroupPageHtml(opts){
   }
   return `<div class="pgd">
     ${ctrlBarHtml}
-    <div class="pgd-hdr-box">
-      <div class="sec-taskcard-hdr">
-        <div class="sec-taskcard-hdr-l">
-          <div class="pgd-title">${groupDisplayName(g.key, g.name)}</div>
-        </div>
-        <div class="sec-taskcard-hdr-r">
-          <span class="sec-taskcard-amt-line">
-            <span class="sec-taskcard-amt">${money(gCost)}</span>
-          </span>
-        </div>
-      </div>
-    </div>
+    ${_grpTopModuleHtml(g, gCost)}
     <div class="pgd-details-sec pgd-mediasec is-sticky"" style="--reel-pin-h:${REEL_H}px">
       <div class="pgd-sec-hd">
         <div class="pgd-details-title">Group &amp; Task Media${mediaCountsHtml(allGroupPhotos.length, _v2gVidCount(g.name, (typeof videosForGroup === 'function' ? videosForGroup(g.name).length : 0)))}</div>
@@ -39980,7 +41072,7 @@ function _renderGroupPageHtml(opts){
     ${refModuleHtml('group', g.name, (typeof videosForGroup === 'function' ? videosForGroup(g.name) : []))}
     <div class="pgd-details-sec">
       <div class="pgd-grp-hdrow">
-          <div class="pgd-details-title is-grouphd">${esc(groupDisplayName(g.key, g.name))} tasks</div>
+          <div class="pgd-details-title is-grouphd">${esc(groupDisplayName(g.key, g.name))}</div>
           ${pgdGroupRollupHtml(g.name, g.items.length, money(gCost))}
         </div>
       <div class="pgd-tk-list">${taskRowsHtml
@@ -41817,7 +42909,7 @@ function _recDetailHtml(v){
          to the revised figure above them the same way the Amount card
          scales its lines — demo scaffolding, said so where it is done —
          so the stack adds up to the number it hangs under. */
-      const _lines = (typeof _pgdTaskLines === 'function') ? (_pgdTaskLines(t) || []) : [];
+      let _lines = (typeof _pgdTaskLines === 'function') ? (_pgdTaskLines(t) || []) : [];
       const _raw = _lines.reduce((a, l) => a + (l.amt || 0), 0) || 1;
       /* Two scales, not one: the lines are spread across what the task
          was AND across what it is now, so each line can state its own
@@ -41865,6 +42957,35 @@ function _recDetailHtml(v){
           }
         }
       } catch(e){ _wasMap = null; }
+      /* ── Only the lines the change order moved ───────────────────
+         The block printed every line the task holds, changed or not, so
+         a change order that moved one unit price on a six-line task
+         printed six rows and left the reader to find the one. On a task
+         reassigned to another contractor it printed five rows where
+         nothing had moved at all. A change order IS the list of what it
+         changed, and a long one is rare; this one ran longer than the
+         scope it was changing.
+
+         A task the order ADDS is all new, so every line belongs to it,
+         and a task it removes whole is carried by its own row. Settled
+         change orders have no snapshot to filter against, so they are
+         untouched — Change Order 1 and the original scope read exactly
+         as before. */
+      let _coNew = false;
+      try {
+        if(_liveDoc && typeof coTaskDiff === 'function'){
+          const _d = coTaskDiff(t); _coNew = !!(_d && _d.isNew);
+        }
+      } catch(e){ _coNew = false; }
+      if(_liveDoc && !_taskGone && !_coNew && typeof _coLineKey === 'function'){
+        _lines = _lines.filter(l => _wasMap && _wasMap[_coLineKey(l)]);
+      }
+      /* No labour rows under a product. Labour is becoming a task or a
+         line item of its own, so a "Labor" row hanging off a part is a
+         shape this table no longer has. Its money still sits in the
+         task's own figures above. */
+      _lines = _lines.filter(l => !l.lab);
+      _gone  = _gone.filter(l => !l.lab);
       const _lnSeen = {};
       /* The mark goes on the line only when the LINE is what is being
          removed. On a task that is going whole, the task row carries it
@@ -43604,12 +44725,90 @@ function artGoTask(id){
    two descriptions of one thing drift apart. The money is left to each
    caller, because the band carries it inline and the page gives it a
    figure of its own on the right. */
+/* A room's measured area, written the one way this app writes it. An
+   unmeasured room has no number, and prints nothing rather than a zero. */
+function roomAreaStr(room){
+  if(typeof roomMeasured !== 'function' || !roomMeasured(room)) return '';
+  const m = (typeof roomMeas === 'function') ? roomMeas(room) : null;
+  if(!m || !m.area) return '';
+  return Math.round(m.area).toLocaleString() + ' sqft';
+}
+/* The group's top module. Name and money on the first line, because
+   those are what the page is; then the facts about the group — the state
+   of the scope it belongs to, its code, and its measured area; then, under
+   a rule, what the group is in a sentence.
+
+   The area sits with the facts rather than under the money: it is a
+   property of the room, like its code, where the right-hand column is
+   the money column throughout this app. */
+function _grpTopModuleHtml(g, gCost){
+  const key = String(g.key).replace(/'/g, "\\'");
+  const lbl = (typeof groupLabels !== 'undefined') ? groupLabels[g.key] : '';
+  const code = groupCodeFor(g.name);
+  const area = (typeof roomAreaStr === 'function') ? roomAreaStr(g.name) : '';
+  const facts = [gsPillHtml(rollupStatus(g.items))];
+  if(code) facts.push(`<span class="grp-pill grp-pill-id">${esc(code)}</span>`);
+  /* Written as a number, not as a word: the figure is Circular, the unit
+     is the label beside it. */
+  if(area) facts.push(_factAreaHtml(area, `Measured floor area of ${g.name}.`,
+    `areaGoGroup('${key}')`));
+  /* Where the number would be. The unmeasured card has the same anatomy
+     as a measured one — one shows the figure, the other the way to get
+     it — rather than a gap you have to notice. */
+  else facts.push(`<button type="button" class="grp-measure"
+    onclick="measureGroupGo('${key}')"
+    title="Measure ${esc(g.name)} in Models">Measure${svgChevR ? svgChevR() : ''}</button>`);
+  const desc = (typeof groupDescs !== 'undefined') ? (groupDescs[g.name] || '') : '';
+  /* One line. Longer than that and the card becomes a paragraph people
+     scroll past to reach the work, so the rest is behind More. */
+  const long = desc.length > 92;
+  const open = long && grpDescOpen;
+  const descRow = !desc ? '' : `<div class="grp-desc-row">
+    <span class="grp-desc-k">Description</span>
+    <span class="grp-desc-v${open ? ' is-open' : ''}">${esc(desc)}</span>
+    ${long ? `<button type="button" class="grp-desc-more" onclick="grpDescToggle()"
+      >${open ? 'Less' : 'More'}</button>` : ''}
+  </div>`;
+  return `<div class="pgd-hdr-box grp-top">
+    <div class="sec-taskcard-hdr">
+      <div class="sec-taskcard-hdr-l">
+        <div class="pgd-title grp-top-ttl">${
+          (typeof editingGroupLabelFor !== 'undefined' && editingGroupLabelFor === g.key)
+          ? `${escText(g.name)}<input class="pgd-label-input grp-lbl-in" type="text"
+              value="${esc(lbl || '')}" maxlength="40" placeholder="Add a label"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();commitGroupLabel('${key}',this.value);}
+                         else if(event.key==='Escape'){event.preventDefault();closeGroupLabelEdit();}"
+              onblur="commitGroupLabel('${key}',this.value,true)">`
+          : `${groupDisplayName(g.key, g.name)}<button type="button" class="grp-tag${
+              lbl ? ' has-lbl' : ''}" onclick="openGroupLabelEdit('${key}')"
+              title="${lbl ? esc(lbl) : 'Label this group'}"
+              aria-label="${lbl ? esc(lbl) : 'Label this group'}"
+              ><svg viewBox="0 0 14 14" aria-hidden="true"
+                ><path d="M7.4 1.2H12.8v5.4L6.2 13.2 0.8 7.8z"/><circle cx="10.1" cy="3.9" r="1"/></svg
+            ></button>`
+        }</div>
+        ${facts.length ? `<div class="grp-facts">${facts.join('')}</div>` : ''}
+      </div>
+      <div class="sec-taskcard-hdr-r">
+        <span class="sec-taskcard-amt-line">
+          <span class="sec-taskcard-amt">${money(gCost)}</span>
+        </span>
+      </div>
+    </div>
+    ${descRow}
+  </div>`;
+}
 function pgdGroupRollupHtml(room, nTasks, amount){
   const key = String(room).replace(/'/g, "\\'");
   const ph = (typeof PHOTOS !== 'undefined')
     ? PHOTOS.filter(p => p.room === room && (p.kind === 'group' || p.kind === 'task')).length : 0;
   const nt = (typeof groupNotesForRoom === 'function') ? groupNotesForRoom(room).length : 0;
-  const bits = [`<span>${nTasks} ${nTasks === 1 ? 'task' : 'tasks'}</span>`];
+  /* Area leads the line: it is the one number here that is a fact about
+     the room rather than a tally of what we have put in it. */
+  const _area = (typeof roomAreaStr === 'function') ? roomAreaStr(room) : '';
+  const bits = [];
+  if(_area) bits.push(`<span>${esc(_area)}</span>`);
+  bits.push(`<span>${nTasks} ${nTasks === 1 ? 'task' : 'tasks'}</span>`);
   if(ph) bits.push(`<button type="button" class="pgd-scope-grp-notes"
     onclick="event.stopPropagation();scopeGroupToMedia('${key}')"
     title="Open ${esc(room)} photos in Media">${ph} ${ph === 1 ? 'photo' : 'photos'}</button>`);
@@ -43634,6 +44833,11 @@ function taskToMedia(id){
 }
 function scopeGroupToMedia(room){
   pmPin({scope:'group', room:room});
+  /* Pinning set the media pane's context but left the rail on whatever
+     was selected before, so the pane opened on the scope's media with a
+     group pinned under it. Select the group too: one selection, and
+     every pane shows the same group. */
+  if(typeof selectGroup === 'function') selectGroup(room);
   const other = (workMode === 'pano') ? (splitMode || 'shop') : workMode;
   _setPair('pano', other);
   _applyWorkMode();
@@ -44765,6 +45969,46 @@ function _syncSidebarForDoc(){
     if(typeof window.kaiExpandSidebar === 'function') window.kaiExpandSidebar();
   }
 }
+/* ── The rail, against the window ────────────────────────────────────
+   A tab is usable down to about 410px, so two of them need 820. The rail
+   is 420 at its narrowest, which only fits alongside both from 1240px
+   up — below that the panes were taking 302px each at 1024 and the whole
+   point of the split was gone. So on a window too narrow to hold all
+   three, opening a second pane tucks the rail away, exactly as opening a
+   document does, and closing the pane or widening the window brings it
+   back. Only if it was open to begin with: somebody who tucked it away
+   themselves does not want it reappearing, and the two reasons it can be
+   shut are tracked apart so neither undoes the other. */
+/* 1330, not 1240. The rail is 38% of the window, not a fixed 420 — it
+   grows with the window and takes the growth off the panes, so the width
+   where all three fit is set by the share, not by the minimum:
+   0.62W >= 820 puts it at 1326. Below that the rail goes. */
+const SB_SPLIT_MIN = 1330;
+let _SB_SPLIT_SHUT = false;
+function _syncSidebarForWidth(){
+  if(typeof document === 'undefined' || !document.body) return;
+  const tight = !!(typeof splitMode !== 'undefined' && splitMode)
+    && window.innerWidth < SB_SPLIT_MIN;
+  if(tight){
+    if(!_SB_SPLIT_SHUT && !document.body.classList.contains('sb-collapsed')){
+      _SB_SPLIT_SHUT = true;
+      if(typeof window.kaiCollapseSidebar === 'function') window.kaiCollapseSidebar();
+    }
+  } else if(_SB_SPLIT_SHUT){
+    _SB_SPLIT_SHUT = false;
+    /* Not while a document still has it shut for its own reason. */
+    if(!(typeof _SB_DOC_SHUT !== 'undefined' && _SB_DOC_SHUT)
+       && typeof window.kaiExpandSidebar === 'function') window.kaiExpandSidebar();
+  }
+}
+if(typeof window !== 'undefined' && !window.__kaiSbWidthBound){
+  window.__kaiSbWidthBound = true;
+  let _t = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(_t);
+    _t = setTimeout(() => { try { _syncSidebarForWidth(); } catch(e){} }, 120);
+  });
+}
 function _syncSidebarAuto(artOn){
   const art = (artOn === undefined)
     ? (typeof workMode !== 'undefined' && workMode === 'artifact' && !!_ART_PHOTO_TASKS)
@@ -45215,7 +46459,7 @@ function _renderCopyPaper(copy){
      Listed and measured sit together because the gap between them is the
      thing worth noticing. */
   const facts = [
-    _artFact('Property ID', esc(P.propertyId || '—')),
+    _artFact('[Kai] ID', esc(P.propertyId || '—')),
     _artFact('Job name', esc(P.jobName || '—')),
     _artFact('Market', esc(P.market || '—')),
     _artFact('Type', esc(P.projectType || '—')),
@@ -45258,7 +46502,9 @@ function _renderCopyPaper(copy){
             ${(()=>{
               const tg = (typeof versionTag === 'function' && copy._isHistorical) ? versionTag(ver) : null;
               return (tg && tg.tag && String(tg.tag).toLowerCase() !== 'original')
-                ? `<div class="art-state hist-tag-${esc(tg.tagCls || '')}">${esc(tg.tag)}</div>` : '';
+                ? `<div class="art-state hist-tag-${esc(tg.tagCls || '')}${
+                    /^approved$/i.test(String(tg.tag)) ? ' is-approved' : ''
+                  }">${esc(tg.tag)}</div>` : '';
             })()}
             ${/* The document's own name, then its number, then — only on a
                   scope with an unapproved change order against it — what is
@@ -45299,7 +46545,10 @@ function _renderCopyPaper(copy){
       <div class="art-head-meta">
         ${_artFact('Approved', esc(copy._isHistorical ? (ver.at || '—') : (_fmtDate(copy.createdAt) || '—')))}
         ${_artFact('Access', esc(P.access || '—'))}
-        ${_artFact('Questions', esc((P.jobManager || '—') + (P.contactPhone ? ' · ' + P.contactPhone : '')))}
+        ${/* The role belongs in the label, not left for the reader to work
+              out from a name: a contractor holding this paper wants to
+              know they are calling the job manager before they dial. */ ''}
+        ${_artFact('Questions: Job manager', esc((P.jobManager || '—') + (P.contactPhone ? ' · ' + P.contactPhone : '')))}
       </div>
       <div class="art-facts">${facts}</div>
     </div>
@@ -50647,6 +51896,32 @@ function duplicateAndEdit(){
 // Approve CTA fires the same postMessage the iframe's state-bar Submit uses,
 // which triggers approveAll() inside the iframe. Label + visibility are set
 // by syncAppApproveBtn() below based on the current stage.
+/* ── Tabs in the bar ─────────────────────────────────────────────────
+   The panel sends the row it just built. The handlers on it name panel
+   functions, which do not exist here, so they come off the elements on
+   the way in and are kept as data — then a click sends the handler back
+   to the frame that owns it. Nothing about a tab is decided twice. */
+function _mountAppTabs(html){
+  const slot = document.getElementById('appTabs');
+  if(!slot) return;
+  slot.innerHTML = html || '';
+  slot.querySelectorAll('[onclick]').forEach(el => {
+    el.setAttribute('data-run', el.getAttribute('onclick'));
+    el.removeAttribute('onclick');
+  });
+}
+document.addEventListener('click', e => {
+  const slot = document.getElementById('appTabs');
+  if(!slot || !slot.contains(e.target)) return;
+  const el = e.target.closest('[data-run]');
+  if(!el) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const ifr = document.getElementById('iframe');
+  if(ifr && ifr.contentWindow){
+    ifr.contentWindow.postMessage({type:'kai-tab-run', code: el.getAttribute('data-run')}, '*');
+  }
+}, true);
 function triggerIframeApprove(){
   // Gate: Submit Closeout requires every task marked Completed. The button
   // is disabled in that case, but guard here too in case someone bypasses
@@ -50841,6 +52116,7 @@ function syncAppApproveBtn(){
 // The iframe pings us whenever its scope-edit-mode flips (used for the
 // approved-stage change-order case). We just re-render the state bar.
 window.addEventListener('message', (e)=>{
+  if(e && e.data && e.data.type === 'kai-tabs'){ _mountAppTabs(e.data.html); return; }
   if(!e.data || typeof e.data !== 'object') return;
   if(e.data.type === 'kai-edit-mode'){
     window.__KAI_IFRAME_EDIT_MODE = !!e.data.on;
