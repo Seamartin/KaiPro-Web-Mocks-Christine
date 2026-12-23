@@ -21120,6 +21120,15 @@ body.draft-stage .task.is-missing .task-amt{color:var(--t3)}
   display:flex;align-items:center}
 .rh-v{font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);
   font-variant-numeric:tabular-nums}
+/* The other markets, said quietly under the one that matters. */
+.pgd-tip .gc-more{display:block;margin-top:2px;font-family:var(--body);font-size:11px;
+  font-weight:400;color:rgba(255,255,255,.44);line-height:1.35}
+/* --error is built for light rows and goes muddy on ink. This is the same
+   red at the bright end, matching what the status pills invert to. */
+.pgd-tip .gc-out{color:#F0918A;font-weight:700}
+/* Email and trade lists are prose and can be long, so they wrap rather
+   than forcing the card wider. */
+.pgd-tip-kv .pgd-tip-v{overflow-wrap:anywhere}
 .pgd-tip{position:fixed;z-index:900;left:0;top:0;width:max-content;
   max-width:min(370px,calc(100vw - 24px));padding:12px 14px 13px;
   background:var(--ink);color:var(--white);
@@ -21789,6 +21798,36 @@ let mediaScope = 'all';         // 'all' or a room key when drilled in
 let mediaTask = null;
 let mediaCollapsed = new Set(); // section keys collapsed (e.g. 'ds:Kitchen', 'ds:unsorted')
 const CONTRACTORS = ['Apex Carpentry','Stone Bros','FloorWorks','BrightElectric','ProPlumb'];
+/* Who each contractor is, for the hover card on the Contractor cell. The
+   markets list is every market they cover; the card only ever names the
+   one the property is in, because that is the question being asked —
+   "can this company work this job". Their coverage in Charlotte is true
+   and irrelevant while you are reading a Wilmington scope. */
+const GC_INFO = {
+  'Apex Carpentry':{
+    email:'dispatch@apexcarpentry.com', phone:'(910) 555-0142', vendor:'VN-100482',
+    markets:['Wilmington','Leland','Jacksonville'],
+    trades:['Carpentry','Framing','Trim & millwork']},
+  'Stone Bros':{
+    email:'scheduling@stonebros.co', phone:'(910) 555-0197', vendor:'VN-100511',
+    markets:['Wilmington','Charlotte'],
+    trades:['Masonry','Concrete','Tile']},
+  'FloorWorks':{
+    email:'orders@floorworks.com', phone:'(910) 555-0168', vendor:'VN-100294',
+    markets:['Wilmington'],
+    trades:['Flooring','Carpet','LVP']},
+  'BrightElectric':{
+    email:'service@brightelectric.net', phone:'(910) 555-0123', vendor:'VN-100377',
+    markets:['Wilmington','Leland'],
+    trades:['Electrical','Low voltage']},
+  'ProPlumb':{
+    /* Not in the property's market — the card says so in the red the
+       product keeps for exceptions, because that is the one case where
+       the market line is worth reading rather than confirming. */
+    email:'dispatch@proplumb.com', phone:'(704) 555-0188', vendor:'VN-100620',
+    markets:['Charlotte','Raleigh'],
+    trades:['Plumbing','Gas']}
+};
 const OPTIONS = ['Replace','Install','Reface','Repair','Remove','Full repaint','Resident install'];
 
 /* ── CONTRACTOR MODE: filter scope to just the tasks assigned to this contractor.
@@ -40778,6 +40817,19 @@ function _pgdTaskLines(t){
   });
   return _pgdOrderLines(out);
 }
+/* The lines a reader sees. Labour is still in _pgdTaskLines and still
+   carries its money — the labour/materials split, labour-by-contractor
+   and every total read it from there. It just no longer gets a row of
+   its own: "Labor" under each product said the same word on every line
+   and doubled the height of every task for it.
+
+   The one list that still shows labour is the Amount breakdown card.
+   That card itemises a total, and a cost breakdown missing one of its
+   costs would quietly fold labour into materials. */
+function _pgdShownLines(t){
+  const ls = (typeof _pgdTaskLines === 'function') ? (_pgdTaskLines(t) || []) : [];
+  return ls.filter(l => !l.lab);
+}
 /* Each product, then the labour billed against it. The products used to
    run first and the labour after, which put the fitting three rows below
    the thing being fitted and left the reader pairing them up by name —
@@ -41275,7 +41327,7 @@ function _pgdTipHtml(t){
      The column went to the open row; this card is the other half of that,
      for a reader who wants to know without opening anything. Names only:
      the figures have a card of their own on the Amount. */
-  const _lns = (typeof _pgdTaskLines === 'function') ? (_pgdTaskLines(t) || []) : [];
+  const _lns = _pgdShownLines(t);
   const _MAXP = 7;
   const _prodHtml = _lns.length
     ? `<div class="pgd-tip-sec">${_lns.length} ${_lns.length === 1 ? 'line' : 'lines'}</div>`
@@ -41314,7 +41366,9 @@ function _pgdTipHtml(t){
    uses, so a row's two hover cards read as one family: what the line is,
    and the one figure the column is about. */
 function _pgdRangeTipHtml(t, key){
-  const lines = (typeof _pgdTaskLines === 'function') ? _pgdTaskLines(t) : [];
+  /* The range explains the dash in the Qty or Rate cell, and that cell
+     summarises the rows under it — so it counts the rows that are there. */
+  const lines = _pgdShownLines(t);
   const isUp = key === 'up';
   /* One precision for the set, the same rule the Amount card follows: a
      bare "$9" over "$8.60" reads as two kinds of number. */
@@ -41464,8 +41518,18 @@ function pgdTipShow(anchor){
   const txt = anchor.getAttribute('data-tiptxt');
   const rec = anchor.getAttribute('data-rechov');
   const brk = anchor.getAttribute('data-tipbrk');
+  const gc = anchor.getAttribute('data-tipgc');
   const el = _pgdTipNode();
-  if(brk){
+  if(gc){
+    const html = (typeof _gcHovHtml === 'function') ? _gcHovHtml(gc) : '';
+    if(!html) return;
+    /* The plain black card, like every other tooltip. The white .is-card
+       frame is the one the register's row preview uses because it carries
+       a photo plate; a contractor has no picture and no reason to be the
+       only tooltip in the product wearing a different skin. */
+    el.className = 'pgd-tip';
+    el.innerHTML = html;
+  }else if(brk){
     const [id, key] = brk.split('|');
     const t = (typeof TASKS !== 'undefined')
       ? TASKS.find(x => String(x.id) === String(id)) : null;
@@ -41524,7 +41588,7 @@ if(typeof window !== 'undefined' && !window.__pgdTipBound){
   window.__pgdTipBound = true;
   document.addEventListener('mouseover', e => {
     const a = e.target && e.target.closest
-      ? e.target.closest('[data-tipid],[data-tipamt],[data-tiptxt],[data-tipbrk],[data-rechov]') : null;
+      ? e.target.closest('[data-tipid],[data-tipamt],[data-tiptxt],[data-tipbrk],[data-rechov],[data-tipgc]') : null;
     if(!a){ if(PGD_TIP_FOR || PGD_TIP_TIMER) pgdTipHide(); return; }
     if(a === PGD_TIP_FOR) return;
     if(PGD_TIP_TIMER) clearTimeout(PGD_TIP_TIMER);
@@ -41540,7 +41604,7 @@ if(typeof window !== 'undefined' && !window.__pgdTipBound){
      full name and the flag are written out. */
   document.addEventListener('focusin', e => {
     const a = e.target && e.target.closest
-      ? e.target.closest('[data-tipid],[data-tipamt],[data-tiptxt],[data-tipbrk],[data-rechov]') : null;
+      ? e.target.closest('[data-tipid],[data-tipamt],[data-tiptxt],[data-tipbrk],[data-rechov],[data-tipgc]') : null;
     if(a) pgdTipShow(a); else pgdTipHide();
   }, true);
 }
@@ -41649,7 +41713,7 @@ function _pgdTaskRowHtml(t, taskOnClick){
        Two things inside opt out: the name navigates to the task, and a
        product name on a line row opens the product drawer. Both stop the
        click so the row underneath doesn't also toggle. */
-    const _lines = _pgdTaskLines(t);
+    const _lines = _pgdShownLines(t);
     /* Under the products and labour, because that is what they are about.
        One row per note, in the same shape and the same internal/external
        colours the drawer uses — a note does not change meaning because of
@@ -41686,7 +41750,7 @@ function _pgdTaskRowHtml(t, taskOnClick){
         && typeof __CO_REMOVED !== 'undefined' && !__CO_REMOVED.has(t.id)
         && typeof coTaskDiff === 'function'){
         const _d = coTaskDiff(t);
-        if(_d && _d.removed && _d.removed.length) _goneLines = _d.removed;
+        if(_d && _d.removed && _d.removed.length) _goneLines = _d.removed.filter(l => !l.lab);
       }
     } catch(e){ _goneLines = []; }
     const _goneHtml = _goneLines.map(l => _pgdLineRowHtml(t, l, 'gone')).join('');
@@ -41710,8 +41774,13 @@ function _pgdTaskRowHtml(t, taskOnClick){
            carries no flag marker — so calling that out as a flag here would
            contradict the gutter two columns to the left. */
         const un = !t.gc && _pgdTaskIsFlagged(t);
-        return `<span class="pgd-tk-gc${t.gc ? '' : ' is-none'}${un ? ' is-flagged' : ''}"
-          data-tiptxt="${un ? 'Flag — Unassigned contractor' : esc(t.gc || 'Unassigned')}">${esc(t.gc || 'Unassigned')}</span>`;
+        /* A named contractor gets the details card; with nothing assigned
+           there is nothing to describe, so that case keeps the one-liner. */
+        const tipAttr = t.gc
+          ? ` data-tipgc="${esc(t.gc)}"`
+          : ` data-tiptxt="${un ? 'Flag \u2014 Unassigned contractor' : 'Unassigned'}"`;
+        return `<span class="pgd-tk-gc${t.gc ? '' : ' is-none'}${un ? ' is-flagged' : ''}"${
+          tipAttr}>${esc(t.gc || 'Unassigned')}</span>`;
       })()}
       ${_pgdRowFilesHtml(t)}
       ${(() => {
@@ -46989,6 +47058,35 @@ function recSaveBudget(el){
 
    Key is "<kind>:<id>", kept in the attribute because the rows are
    rebuilt on every render and a closure would not survive. */
+/* The Contractor cell used to repeat the name it was already showing.
+   This answers what you actually hover it to find out: how to reach them,
+   who they are in the finance system, and whether they can work this job. */
+function _gcHovHtml(name){
+  const g = (typeof GC_INFO !== 'undefined') ? GC_INFO[name] : null;
+  if(!g) return '';
+  const mkt = (typeof PROPERTY !== 'undefined' && PROPERTY.market) ? PROPERTY.market : '';
+  const inMkt = !mkt || (g.markets || []).some(m => m === mkt);
+  const others = (g.markets || []).filter(m => m !== mkt).length;
+  const mktCell = inMkt
+    ? esc(mkt || (g.markets || [])[0] || '\u2014')
+      + (others ? `<span class="gc-more">+${others} other market${others === 1 ? '' : 's'}</span>` : '')
+    : `<span class="gc-out">Not in ${esc(mkt)}</span>`
+      + `<span class="gc-more">${esc((g.markets || []).join(', '))}</span>`;
+  /* Same label/value shape every other card on this tooltip uses. The
+     vendor ID is mono because it is an identifier typed into another
+     system, which is the rule the Task ID above it already follows. */
+  const kv = [
+    ['Email', esc(g.email || '\u2014'), ''],
+    ['Phone', esc(g.phone || '\u2014'), ''],
+    ['Vendor ID', esc(g.vendor || '\u2014'), ' is-mono'],
+    ['Market', mktCell, ''],
+    ['Trades', esc((g.trades || []).join(', ') || '\u2014'), '']
+  ];
+  return `<div class="pgd-tip-nm">${esc(name)}</div>
+    <div class="pgd-tip-kv">${kv.map(r =>
+      `<span class="pgd-tip-k">${r[0]}</span>`
+      + `<span class="pgd-tip-v${r[2]}">${r[1]}</span>`).join('')}</div>`;
+}
 function _recHovHtml(key){
   const i = String(key).indexOf(':');
   const kind = key.slice(0, i), id = key.slice(i + 1);
